@@ -61,9 +61,10 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
   }
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       <Listbox
-        as="span"
+        as="div"
+        className="w-full"
         onChange={handleChange}
         defaultValue={
           countryCode
@@ -71,7 +72,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
             : undefined
         }
       >
-        <ListboxButton className="py-1 w-full">
+        <ListboxButton className="py-1 w-full text-left">
           <div className="txt-compact-small flex items-start gap-x-2">
             <span>Shipping to:</span>
             {current && (
@@ -89,7 +90,7 @@ const CountrySelect = ({ toggleState, regions }: CountrySelectProps) => {
             )}
           </div>
         </ListboxButton>
-        <div className="flex relative w-full min-w-[320px]">
+        <div className="flex relative w-full">
           <Transition
             show={state}
             as={Fragment}

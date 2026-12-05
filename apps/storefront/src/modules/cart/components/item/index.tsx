@@ -2,6 +2,7 @@
 
 import { Table, Text, clx } from "@modules/common/components/ui"
 import { updateLineItem } from "@lib/data/cart"
+import { notifyCartUpdated } from "@lib/util/cart-events"
 import { HttpTypes } from "@medusajs/types"
 import CartItemSelect from "@modules/cart/components/cart-item-select"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -32,6 +33,9 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       lineId: item.id,
       quantity,
     })
+      .then(() => {
+        notifyCartUpdated()
+      })
       .catch((err) => {
         setError(err.message)
       })
@@ -40,9 +44,18 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       })
   }
 
-  // TODO: Update this to grab the actual max inventory
-  const maxQtyFromInventory = 10
-  const maxQuantity = item.variant?.manage_inventory ? 10 : maxQtyFromInventory
+  const defaultMaxQuantity = 10
+  const maxUiInventoryQuantity = 20
+  const hasManagedStockLimit =
+    Boolean(item.variant?.manage_inventory) && !item.variant?.allow_backorder
+  const inventoryQuantity = item.variant?.inventory_quantity
+  const maxQuantity =
+    hasManagedStockLimit && typeof inventoryQuantity === "number"
+      ? Math.max(
+          item.quantity,
+          Math.min(Math.max(inventoryQuantity, 1), maxUiInventoryQuantity)
+        )
+      : Math.max(item.quantity, defaultMaxQuantity)
 
   return (
     <Table.Row className="w-full" data-testid="product-row">
@@ -82,21 +95,16 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
               className="w-14 h-10 p-4"
               data-testid="product-select-button"
             >
-              {/* TODO: Update this with the v2 way of managing inventory */}
               {Array.from(
                 {
-                  length: Math.min(maxQuantity, 10),
+                  length: maxQuantity,
                 },
                 (_, i) => (
-                  <option value={i + 1} key={i}>
+                  <option value={i + 1} key={i + 1}>
                     {i + 1}
                   </option>
                 )
               )}
-
-              <option value={1} key={1}>
-                1
-              </option>
             </CartItemSelect>
             {updating && <Spinner />}
           </div>
