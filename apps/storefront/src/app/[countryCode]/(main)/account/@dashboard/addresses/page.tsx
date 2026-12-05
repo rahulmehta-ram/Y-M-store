@@ -24,12 +24,17 @@ export default async function Addresses(props: {
   }
 
   return (
-    <div className="w-full" data-testid="addresses-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Shipping Addresses</h1>
-        <p className="text-base-regular">
-          View and update your shipping addresses, you can add as many as you
-          like. Saving your addresses will make them available during checkout.
+    <div
+      className="w-full border border-ym-border bg-white p-6 xsmall:p-8"
+      data-testid="addresses-page-wrapper"
+    >
+      <div className="mb-6 pb-5 border-b border-ym-border flex flex-col gap-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight text-ym-fg">
+          Shipping Addresses
+        </h2>
+        <p className="text-xs xsmall:text-sm text-ym-muted">
+          View and update your shipping addresses; saved addresses are ready for
+          selection during checkout.
         </p>
       </div>
       <AddressBook customer={customer} region={region} />

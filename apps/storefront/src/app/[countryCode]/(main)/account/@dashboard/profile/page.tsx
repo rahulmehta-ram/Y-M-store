@@ -23,16 +23,20 @@ export default async function Profile() {
   }
 
   return (
-    <div className="w-full" data-testid="profile-page-wrapper">
-      <div className="mb-8 flex flex-col gap-y-4">
-        <h1 className="text-2xl-semi">Profile</h1>
-        <p className="text-base-regular">
+    <div
+      className="w-full border border-ym-border bg-white p-6 xsmall:p-8"
+      data-testid="profile-page-wrapper"
+    >
+      <div className="mb-8 pb-5 border-b border-ym-border flex flex-col gap-y-2">
+        <h2 className="text-2xl font-semibold tracking-tight text-ym-fg">
+          Profile
+        </h2>
+        <p className="text-xs xsmall:text-sm text-ym-muted">
           View and update your profile information, including your name, email,
-          and phone number. You can also update your billing address, or change
-          your password.
+          and phone number. You can also update your billing address.
         </p>
       </div>
-      <div className="flex flex-col gap-y-8 w-full">
+      <div className="flex flex-col gap-y-6 w-full">
         <ProfileName customer={customer} />
         <Divider />
         <ProfileEmail customer={customer} />
@@ -48,5 +52,5 @@ export default async function Profile() {
 }
 
 const Divider = () => {
-  return <div className="w-full h-px bg-gray-200" />
+  return <div className="w-full h-px bg-ym-border" />
 }

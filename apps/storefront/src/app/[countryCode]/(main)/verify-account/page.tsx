@@ -10,12 +10,10 @@ export const metadata: Metadata = {
 
 export default function VerifyAccountPage() {
   return (
-    <div className="w-full flex justify-center px-8 py-12">
+    <div className="w-full flex justify-center content-container py-12 xsmall:py-16">
       <Suspense
         fallback={
-          <p className="text-base-regular text-ui-fg-base">
-            Verifying your email...
-          </p>
+          <p className="text-sm text-ym-muted">Verifying your email...</p>
         }
       >
         <VerifyAccount />

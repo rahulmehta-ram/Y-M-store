@@ -1,3 +1,4 @@
+import { ymStoreConfig } from "@lib/ym-config"
 import { login } from "@lib/data/customer"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -13,17 +14,19 @@ const Login = ({ setCurrentView }: Props) => {
   const [message, formAction] = useActionState(login, null)
 
   return (
-    <div
-      className="max-w-sm w-full flex flex-col items-center"
-      data-testid="login-page"
-    >
-      <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-8">
-        Sign in to access an enhanced shopping experience.
+    <div className="w-full flex flex-col items-center" data-testid="login-page">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-slate mb-2">
+        {ymStoreConfig.brand.wordmark}
+      </p>
+      <h1 className="text-2xl font-semibold tracking-tight text-ym-fg mb-2">
+        Welcome back
+      </h1>
+      <p className="text-center text-xs xsmall:text-sm text-ym-muted mb-7">
+        Sign in to manage your saved addresses and order history.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-6 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          className="w-full mb-6 text-center text-xs text-ym-fg bg-ym-surface/35 border border-ym-border p-4"
           data-testid="login-verification-message"
         >
           We sent a verification link to <strong>{message.email}</strong>.
@@ -54,15 +57,18 @@ const Login = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="login-error-message"
         />
-        <SubmitButton data-testid="sign-in-button" className="w-full mt-6">
+        <SubmitButton
+          data-testid="sign-in-button"
+          className="w-full mt-6 h-11 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none"
+        >
           Sign in
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
+      <span className="text-center text-ym-muted text-xs mt-6">
         Not a member?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.REGISTER)}
-          className="underline"
+          className="text-ym-navy font-medium underline underline-offset-4 hover:text-ym-slate"
           data-testid="register-button"
         >
           Join us

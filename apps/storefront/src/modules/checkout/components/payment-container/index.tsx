@@ -33,24 +33,26 @@ const PaymentContainer: React.FC<PaymentContainerProps> = ({
       value={paymentProviderId}
       disabled={disabled}
       className={clx(
-        "flex flex-col gap-y-2 text-small-regular cursor-pointer py-4 border rounded-rounded px-8 mb-2 hover:shadow-borders-interactive-with-active",
+        "flex flex-col gap-y-2 text-sm cursor-pointer py-4 border px-5 mb-2 transition-colors",
         {
-          "border-ui-border-interactive":
+          "border-ym-navy bg-ym-surface/20":
             selectedPaymentOptionId === paymentProviderId,
+          "border-ym-border hover:border-ym-navy/50":
+            selectedPaymentOptionId !== paymentProviderId,
         }
       )}
     >
       <div className="flex items-center justify-between ">
         <div className="flex items-center gap-x-4">
           <Radio checked={selectedPaymentOptionId === paymentProviderId} />
-          <Text className="text-base-regular">
+          <Text className="font-medium text-ym-fg">
             {paymentInfo?.title || paymentProviderId}
           </Text>
           {isManual(paymentProviderId) && isDevelopment && (
             <PaymentTest className="hidden small:block" />
           )}
         </div>
-        <span className="justify-self-end text-ui-fg-base">
+        <span className="justify-self-end text-ym-fg">
           {paymentInfo?.icon}
         </span>
       </div>

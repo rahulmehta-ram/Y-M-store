@@ -1,7 +1,6 @@
 import { Container, Heading, Text } from "@modules/common/components/ui"
 
 import { getPaymentInfo, isStripeLike } from "@lib/constants"
-import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -13,30 +12,31 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const payment = order.payment_collections?.[0].payments?.[0]
 
   return (
-    <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
+    <div className="border-t border-ym-border pt-6">
+      <Heading
+        level="h2"
+        className="text-xl font-semibold tracking-tight text-ym-fg mb-5"
+      >
         Payment
       </Heading>
       <div>
         {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
+          <div className="grid grid-cols-1 xsmall:grid-cols-3 gap-6 text-xs leading-relaxed">
+            <div className="flex flex-col">
+              <Text className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ym-slate mb-1.5">
                 Payment method
               </Text>
-              <Text
-                className="txt-medium text-ui-fg-subtle"
-                data-testid="payment-method"
-              >
-                {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
+              <Text className="text-ym-fg font-medium" data-testid="payment-method">
+                {getPaymentInfo(payment.provider_id)?.title ||
+                  payment.provider_id}
               </Text>
             </div>
-            <div className="flex flex-col w-2/3">
-              <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            <div className="flex flex-col xsmall:col-span-2">
+              <Text className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ym-slate mb-1.5">
                 Payment details
               </Text>
-              <div className="flex gap-2 txt-medium text-ui-fg-subtle items-center">
-                <Container className="flex items-center h-7 w-fit p-2 bg-ui-button-neutral-hover">
+              <div className="flex gap-2 text-ym-muted items-center">
+                <Container className="flex items-center h-7 w-fit p-2 bg-ym-surface/40 rounded-none border border-ym-border shadow-none">
                   {getPaymentInfo(payment.provider_id)?.icon}
                 </Container>
                 <Text data-testid="payment-amount">
@@ -54,8 +54,6 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
           </div>
         )}
       </div>
-
-      <Divider className="mt-8" />
     </div>
   )
 }

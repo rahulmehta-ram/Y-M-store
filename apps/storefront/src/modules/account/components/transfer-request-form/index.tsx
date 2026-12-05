@@ -23,27 +23,34 @@ export default function TransferRequestForm() {
   }, [state.success, state.order])
 
   return (
-    <div className="flex flex-col gap-y-4 w-full">
+    <div className="border border-ym-border bg-white p-6 flex flex-col gap-y-4 w-full">
       <div className="grid sm:grid-cols-2 items-center gap-x-8 gap-y-4 w-full">
         <div className="flex flex-col gap-y-1">
-          <Heading level="h3" className="!text-sm font-semibold text-neutral-950">
+          <Heading
+            level="h3"
+            className="text-sm font-semibold uppercase tracking-[0.14em] text-ym-fg"
+          >
             Order transfers
           </Heading>
-          <p className="text-small-regular text-neutral-500">
+          <p className="text-xs leading-relaxed text-ym-muted">
             Can&apos;t find the order you are looking for?
             <br /> Connect an order to your account.
           </p>
         </div>
         <form
           action={formAction}
-          className="flex flex-col gap-y-1 sm:items-end"
+          className="flex flex-col gap-y-2 sm:items-end"
         >
           <div className="flex flex-col gap-y-2 w-full">
-            <Input className="w-full" name="order_id" placeholder="Order ID" />
+            <Input
+              className="w-full rounded-none border-ym-border bg-white text-sm"
+              name="order_id"
+              placeholder="Order ID"
+            />
             <SubmitButton
               variant="secondary"
               size="small"
-              className="w-fit whitespace-nowrap self-end"
+              className="w-fit whitespace-nowrap self-end h-10 px-5 rounded-none border border-ym-navy bg-white text-ym-navy hover:bg-ym-navy hover:text-white text-xs font-semibold uppercase tracking-[0.14em] shadow-none transition-colors"
             >
               Request transfer
             </SubmitButton>

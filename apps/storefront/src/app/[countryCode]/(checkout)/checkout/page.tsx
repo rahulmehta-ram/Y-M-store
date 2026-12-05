@@ -1,5 +1,6 @@
 import { retrieveCart } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
+import { ymStoreConfig } from "@lib/ym-config"
 import PaymentWrapper from "@modules/checkout/components/payment-wrapper"
 import CheckoutForm from "@modules/checkout/templates/checkout-form"
 import CheckoutSummary from "@modules/checkout/templates/checkout-summary"
@@ -20,11 +21,22 @@ export default async function Checkout() {
   const customer = await retrieveCustomer()
 
   return (
-    <div className="grid grid-cols-1 small:grid-cols-[1fr_416px] content-container gap-x-40 py-12">
-      <PaymentWrapper cart={cart}>
-        <CheckoutForm cart={cart} customer={customer} />
-      </PaymentWrapper>
-      <CheckoutSummary cart={cart} />
+    <div className="content-container py-10 small:py-14 space-y-8">
+      <div className="pb-6 border-b border-ym-border space-y-2">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-slate">
+          {ymStoreConfig.brand.wordmark} &bull; Checkout
+        </p>
+        <h1 className="text-3xl xsmall:text-4xl font-semibold tracking-[-0.02em] leading-[1.08] text-ym-fg">
+          Complete Your Order
+        </h1>
+      </div>
+
+      <div className="grid grid-cols-1 small:grid-cols-[1fr_400px] gap-10 small:gap-12 items-start">
+        <PaymentWrapper cart={cart}>
+          <CheckoutForm cart={cart} customer={customer} />
+        </PaymentWrapper>
+        <CheckoutSummary cart={cart} />
+      </div>
     </div>
   )
 }

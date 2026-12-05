@@ -30,7 +30,7 @@ const AccountNav = ({
         {route !== `/${countryCode}/account` ? (
           <LocalizedClientLink
             href="/account"
-            className="flex items-center gap-x-2 text-small-regular py-2"
+            className="flex items-center gap-x-2 text-xs font-semibold uppercase tracking-[0.16em] text-ym-slate hover:text-ym-navy py-2"
             data-testid="account-main-link"
           >
             <>
@@ -39,63 +39,63 @@ const AccountNav = ({
             </>
           </LocalizedClientLink>
         ) : (
-          <>
-            <div className="text-xl-semi mb-4 px-8">
+          <div className="border border-ym-border bg-white">
+            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-ym-slate px-5 py-3.5 border-b border-ym-border">
               Hello {customer?.first_name}
             </div>
-            <div className="text-base-regular">
+            <div className="text-sm text-ym-fg">
               <ul>
                 <li>
                   <LocalizedClientLink
                     href="/account/profile"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-3.5 border-b border-ym-border px-5 hover:bg-ym-surface/25 transition-colors"
                     data-testid="profile-link"
                   >
                     <>
-                      <div className="flex items-center gap-x-2">
-                        <User size={20} />
+                      <div className="flex items-center gap-x-2.5">
+                        <User size={18} />
                         <span>Profile</span>
                       </div>
-                      <ChevronDown className="transform -rotate-90" />
+                      <ChevronDown className="transform -rotate-90 text-ym-muted" />
                     </>
                   </LocalizedClientLink>
                 </li>
                 <li>
                   <LocalizedClientLink
                     href="/account/addresses"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-3.5 border-b border-ym-border px-5 hover:bg-ym-surface/25 transition-colors"
                     data-testid="addresses-link"
                   >
                     <>
-                      <div className="flex items-center gap-x-2">
-                        <MapPin size={20} />
+                      <div className="flex items-center gap-x-2.5">
+                        <MapPin size={18} />
                         <span>Addresses</span>
                       </div>
-                      <ChevronDown className="transform -rotate-90" />
+                      <ChevronDown className="transform -rotate-90 text-ym-muted" />
                     </>
                   </LocalizedClientLink>
                 </li>
                 <li>
                   <LocalizedClientLink
                     href="/account/orders"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8"
+                    className="flex items-center justify-between py-3.5 border-b border-ym-border px-5 hover:bg-ym-surface/25 transition-colors"
                     data-testid="orders-link"
                   >
-                    <div className="flex items-center gap-x-2">
-                      <Package size={20} />
+                    <div className="flex items-center gap-x-2.5">
+                      <Package size={18} />
                       <span>Orders</span>
                     </div>
-                    <ChevronDown className="transform -rotate-90" />
+                    <ChevronDown className="transform -rotate-90 text-ym-muted" />
                   </LocalizedClientLink>
                 </li>
                 <li>
                   <button
                     type="button"
-                    className="flex items-center justify-between py-4 border-b border-gray-200 px-8 w-full"
+                    className="flex items-center justify-between py-3.5 px-5 w-full text-ym-muted hover:text-ym-navy hover:bg-ym-surface/25 transition-colors"
                     onClick={handleLogout}
                     data-testid="logout-button"
                   >
-                    <div className="flex items-center gap-x-2">
+                    <div className="flex items-center gap-x-2.5">
                       <ArrowRightOnRectangle />
                       <span>Log out</span>
                     </div>
@@ -104,16 +104,21 @@ const AccountNav = ({
                 </li>
               </ul>
             </div>
-          </>
+          </div>
         )}
       </div>
-      <div className="hidden small:block" data-testid="account-nav">
+      <div
+        className="hidden small:block border border-ym-border bg-white p-6"
+        data-testid="account-nav"
+      >
         <div>
-          <div className="pb-4">
-            <h3 className="text-base-semi">Account</h3>
+          <div className="pb-4 mb-4 border-b border-ym-border">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ym-slate">
+              Account Navigation
+            </h3>
           </div>
-          <div className="text-base-regular">
-            <ul className="flex mb-0 justify-start items-start flex-col gap-y-4">
+          <div className="text-sm">
+            <ul className="flex mb-0 justify-start items-start flex-col gap-y-3.5">
               <li>
                 <AccountNavLink
                   href="/account"
@@ -150,10 +155,11 @@ const AccountNav = ({
                   Orders
                 </AccountNavLink>
               </li>
-              <li className="text-grey-700">
+              <li className="pt-3 border-t border-ym-border w-full text-ym-muted">
                 <button
                   type="button"
                   onClick={handleLogout}
+                  className="hover:text-ym-navy transition-colors"
                   data-testid="logout-button"
                 >
                   Log out
@@ -186,8 +192,8 @@ const AccountNavLink = ({
   return (
     <LocalizedClientLink
       href={href}
-      className={clx("text-ui-fg-subtle hover:text-ui-fg-base", {
-        "text-ui-fg-base font-semibold": active,
+      className={clx("text-ym-muted hover:text-ym-fg transition-colors", {
+        "text-ym-navy font-semibold underline underline-offset-4": active,
       })}
       data-testid={dataTestId}
     >

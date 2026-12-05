@@ -1,27 +1,42 @@
-import { ArrowUpRightMini } from "@medusajs/icons"
-import { Text } from "@modules/common/components/ui"
 import { Metadata } from "next"
 import Link from "next/link"
+import { ymStoreConfig } from "@lib/ym-config"
+import { YmArrowRightIcon } from "@modules/layout/components/ym-icons"
 
 export const metadata: Metadata = {
-  title: "404",
-  description: "Something went wrong",
+  title: "404 — Page Not Found",
+  description: "The page you tried to access does not exist.",
 }
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col gap-4 items-center justify-center min-h-[calc(100vh-64px)]">
-      <h1 className="text-2xl-semi text-ui-fg-base">Page not found</h1>
-      <p className="text-small-regular text-ui-fg-base">
-        The page you tried to access does not exist.
-      </p>
-      <Link className="flex gap-x-1 items-center group" href="/">
-        <Text className="text-ui-fg-interactive">Go to frontpage</Text>
-        <ArrowUpRightMini
-          className="group-hover:rotate-45 ease-in-out duration-150"
-          color="var(--fg-interactive)"
-        />
-      </Link>
-    </div>
+    <section className="w-full bg-ym-bg text-ym-fg py-16 small:py-24">
+      <div className="content-container max-w-3xl">
+        <div className="border border-ym-border bg-white p-8 xsmall:p-12 space-y-6">
+          <div className="space-y-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-slate">
+              {ymStoreConfig.brand.wordmark} &bull; 404
+            </p>
+            <h1 className="text-3xl xsmall:text-4xl font-semibold tracking-[-0.02em] leading-[1.1] text-ym-fg">
+              Page not found
+            </h1>
+            <p className="text-sm xsmall:text-base leading-relaxed text-ym-muted max-w-lg">
+              The page you tried to access does not exist or may have moved.
+              Return to the frontpage to browse clothing and jewellery.
+            </p>
+          </div>
+
+          <div className="pt-2 border-t border-ym-border">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-ym-navy text-white text-xs font-semibold uppercase tracking-[0.18em] hover:bg-ym-slate transition-colors"
+            >
+              <span>Go to frontpage</span>
+              <YmArrowRightIcon className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }

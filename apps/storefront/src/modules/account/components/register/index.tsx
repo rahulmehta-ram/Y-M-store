@@ -18,19 +18,22 @@ const Register = ({ setCurrentView }: Props) => {
 
   return (
     <div
-      className="max-w-sm flex flex-col items-center"
+      className="w-full flex flex-col items-center"
       data-testid="register-page"
     >
-      <h1 className="text-large-semi uppercase mb-6">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-slate mb-2">
+        {ymStoreConfig.brand.wordmark}
+      </p>
+      <h1 className="text-2xl font-semibold tracking-tight text-ym-fg text-center mb-2">
         Become a {ymStoreConfig.brand.name} Member
       </h1>
-      <p className="text-center text-base-regular text-ui-fg-base mb-4">
-        Create your {ymStoreConfig.brand.name} Member profile, and get access to
-        an enhanced shopping experience.
+      <p className="text-center text-xs xsmall:text-sm text-ym-muted mb-6">
+        Create your {ymStoreConfig.brand.name} Member profile for faster
+        checkout and order tracking.
       </p>
       {message?.state === "verification_required" && (
         <div
-          className="w-full mb-4 text-center text-base-regular text-ui-fg-base bg-ui-bg-subtle border border-ui-border-base rounded-rounded p-4"
+          className="w-full mb-5 text-center text-xs text-ym-fg bg-ym-surface/35 border border-ym-border p-4"
           data-testid="register-verification-message"
         >
           We sent a verification link to <strong>{message.email}</strong>.
@@ -81,32 +84,35 @@ const Register = ({ setCurrentView }: Props) => {
           error={message?.state === "error" ? message.error : null}
           data-testid="register-error"
         />
-        <span className="text-center text-ui-fg-base text-small-regular mt-6">
+        <span className="text-center text-ym-muted text-xs mt-5">
           By creating an account, you agree to {ymStoreConfig.brand.name}&apos;s{" "}
           <LocalizedClientLink
-            href="/content/privacy-policy"
-            className="underline"
+            href="/privacy"
+            className="text-ym-fg underline underline-offset-4 hover:text-ym-navy"
           >
             Privacy Policy
           </LocalizedClientLink>{" "}
           and{" "}
           <LocalizedClientLink
-            href="/content/terms-of-use"
-            className="underline"
+            href="/terms"
+            className="text-ym-fg underline underline-offset-4 hover:text-ym-navy"
           >
-            Terms of Use
+            Terms of Service
           </LocalizedClientLink>
           .
         </span>
-        <SubmitButton className="w-full mt-6" data-testid="register-button">
+        <SubmitButton
+          className="w-full mt-6 h-11 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none"
+          data-testid="register-button"
+        >
           Join
         </SubmitButton>
       </form>
-      <span className="text-center text-ui-fg-base text-small-regular mt-6">
+      <span className="text-center text-ym-muted text-xs mt-6">
         Already a member?{" "}
         <button
           onClick={() => setCurrentView(LOGIN_VIEW.SIGN_IN)}
-          className="underline"
+          className="text-ym-navy font-medium underline underline-offset-4 hover:text-ym-slate"
         >
           Sign in
         </button>

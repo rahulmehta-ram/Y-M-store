@@ -55,36 +55,34 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
 
   return (
     <div className="w-full bg-white flex flex-col">
-      <div className="txt-medium">
-        <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
-          <Label className="flex gap-x-1 my-2 items-center">
+      <div className="text-sm">
+        <form action={(a) => addPromotionCode(a)} className="w-full mb-4">
+          <Label className="flex gap-x-1 my-1 items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="text-xs font-semibold uppercase tracking-[0.16em] text-ym-navy hover:text-ym-slate underline underline-offset-4 cursor-pointer"
               data-testid="add-discount-button"
             >
-              Add Promotion Code(s)
+              Add Promotion Code
             </button>
-
-            {/* <Tooltip content="You can add multiple promotion codes">
-              <InformationCircleSolid color="var(--fg-muted)" />
-            </Tooltip> */}
           </Label>
 
           {isOpen && (
             <>
-              <div className="flex w-full gap-x-2">
+              <div className="flex w-full gap-x-2 mt-3">
                 <Input
-                  className="size-full"
+                  className="size-full rounded-none border-ym-border bg-white text-sm text-ym-fg focus:border-ym-navy"
                   id="promotion-input"
                   name="code"
                   type="text"
                   autoFocus={false}
+                  placeholder="Enter code"
                   data-testid="discount-input"
                 />
                 <SubmitButton
                   variant="secondary"
+                  className="rounded-none border border-ym-navy bg-white text-ym-navy hover:bg-ym-navy hover:text-white text-xs font-semibold uppercase tracking-[0.16em] px-4 shadow-none transition-colors"
                   data-testid="discount-apply-button"
                 >
                   Apply
@@ -100,10 +98,10 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
         </form>
 
         {promotions.length > 0 && (
-          <div className="w-full flex items-center">
+          <div className="w-full flex items-center pt-2 border-t border-ym-border">
             <div className="flex flex-col w-full">
-              <Heading className="txt-medium mb-2">
-                Promotion(s) applied:
+              <Heading className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ym-slate mb-2">
+                Applied Promotions
               </Heading>
 
               {promotions.map((promotion) => {
@@ -113,7 +111,7 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                     className="flex items-center justify-between w-full max-w-full mb-2"
                     data-testid="discount-row"
                   >
-                    <Text className="flex gap-x-1 items-baseline txt-small-plus w-4/5 pr-1">
+                    <Text className="flex gap-x-1 items-baseline text-xs w-4/5 pr-1">
                       <span className="truncate" data-testid="discount-code">
                         <Badge
                           color={promotion.is_automatic ? "green" : "grey"}
@@ -137,16 +135,11 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
                             </>
                           )}
                         )
-                        {/* {promotion.is_automatic && (
-                          <Tooltip content="This promotion is automatically applied">
-                            <InformationCircleSolid className="inline text-zinc-400" />
-                          </Tooltip>
-                        )} */}
                       </span>
                     </Text>
                     {!promotion.is_automatic && (
                       <button
-                        className="flex items-center"
+                        className="flex items-center text-ym-muted hover:text-ym-fg"
                         onClick={() => {
                           if (!promotion.code) {
                             return

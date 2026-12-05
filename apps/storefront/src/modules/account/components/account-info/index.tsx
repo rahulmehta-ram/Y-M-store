@@ -42,13 +42,17 @@ const AccountInfo = ({
   }, [isSuccess, close])
 
   return (
-    <div className="text-small-regular" data-testid={dataTestid}>
+    <div className="text-xs" data-testid={dataTestid}>
       <div className="flex items-end justify-between">
-        <div className="flex flex-col">
-          <span className="uppercase text-ui-fg-base">{label}</span>
-          <div className="flex items-center flex-1 basis-0 justify-end gap-x-4">
+        <div className="flex flex-col gap-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ym-slate">
+            {label}
+          </span>
+          <div className="flex items-center flex-1 basis-0 justify-start gap-x-4 text-sm text-ym-fg">
             {typeof currentInfo === "string" ? (
-              <span className="font-semibold" data-testid="current-info">{currentInfo}</span>
+              <span className="font-semibold" data-testid="current-info">
+                {currentInfo}
+              </span>
             ) : (
               currentInfo
             )}
@@ -57,7 +61,7 @@ const AccountInfo = ({
         <div>
           <Button
             variant="secondary"
-            className="w-[100px] min-h-[25px] py-1"
+            className="w-[100px] min-h-[34px] py-1 rounded-none border border-ym-navy bg-white text-ym-navy hover:bg-ym-navy hover:text-white text-[11px] font-semibold uppercase tracking-[0.14em] shadow-none transition-colors"
             onClick={handleToggle}
             type={state ? "reset" : "button"}
             data-testid="edit-button"
@@ -122,7 +126,7 @@ const AccountInfo = ({
             <div className="flex items-center justify-end mt-2">
               <Button
                 isLoading={pending}
-                className="w-full small:max-w-[140px]"
+                className="w-full small:max-w-[160px] h-10 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.16em] border-0 shadow-none"
                 type="submit"
                 data-testid="save-button"
               >

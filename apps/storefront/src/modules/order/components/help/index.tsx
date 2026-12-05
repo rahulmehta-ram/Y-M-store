@@ -4,20 +4,36 @@ import React from "react"
 
 const Help = () => {
   return (
-    <div className="mt-6">
-      <Heading className="text-base-semi">Need help?</Heading>
-      <div className="text-base-regular my-2">
-        <ul className="gap-y-2 flex flex-col">
-          <li>
-            <LocalizedClientLink href="/contact">Contact</LocalizedClientLink>
-          </li>
-          <li>
-            <LocalizedClientLink href="/contact">
-              Returns & Exchanges
-            </LocalizedClientLink>
-          </li>
-        </ul>
-      </div>
+    <div className="border-t border-ym-border pt-6 space-y-3">
+      <Heading className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ym-slate">
+        Need Help?
+      </Heading>
+      <ul className="flex flex-wrap gap-6 text-xs font-medium uppercase tracking-[0.14em] text-ym-navy">
+        <li>
+          <LocalizedClientLink
+            href="/contact"
+            className="hover:text-ym-slate underline underline-offset-4"
+          >
+            Customer Concierge
+          </LocalizedClientLink>
+        </li>
+        <li>
+          <LocalizedClientLink
+            href="/returns"
+            className="hover:text-ym-slate underline underline-offset-4"
+          >
+            Returns &amp; Exchanges
+          </LocalizedClientLink>
+        </li>
+        <li>
+          <LocalizedClientLink
+            href="/contact?topic=payment-assistance"
+            className="hover:text-ym-slate underline underline-offset-4"
+          >
+            Payment Assistance
+          </LocalizedClientLink>
+        </li>
+      </ul>
     </div>
   )
 }

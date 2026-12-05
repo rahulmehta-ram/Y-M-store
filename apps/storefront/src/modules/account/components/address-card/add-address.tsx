@@ -47,11 +47,13 @@ const AddAddress = ({
   return (
     <>
       <button
-        className="border border-ui-border-base rounded-rounded p-5 min-h-[220px] h-full w-full flex flex-col justify-between"
+        className="border border-dashed border-ym-border hover:border-ym-navy bg-ym-surface/20 p-6 min-h-[220px] h-full w-full flex flex-col justify-between text-ym-fg transition-colors"
         onClick={open}
         data-testid="add-address-button"
       >
-        <span className="text-base-semi">New address</span>
+        <span className="text-xs font-semibold uppercase tracking-[0.16em] text-ym-navy">
+          New address
+        </span>
         <Plus />
       </button>
 

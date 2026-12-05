@@ -58,13 +58,16 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
       : Math.max(item.quantity, defaultMaxQuantity)
 
   return (
-    <Table.Row className="w-full" data-testid="product-row">
-      <Table.Cell className="!pl-0 p-4 w-24">
+    <Table.Row
+      className="w-full border-b border-ym-border last:border-b-0 hover:bg-transparent"
+      data-testid="product-row"
+    >
+      <Table.Cell className="!pl-0 py-4 pr-4 w-20 small:w-24">
         <LocalizedClientLink
           href={`/products/${item.product_handle}`}
           className={clx("flex", {
             "w-16": type === "preview",
-            "small:w-24 w-12": type === "full",
+            "small:w-20 w-14": type === "full",
           })}
         >
           <Thumbnail
@@ -75,24 +78,29 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
         </LocalizedClientLink>
       </Table.Cell>
 
-      <Table.Cell className="text-left">
-        <Text
-          className="txt-medium-plus text-ui-fg-base"
-          data-testid="product-title"
+      <Table.Cell className="text-left py-4">
+        <LocalizedClientLink
+          href={`/products/${item.product_handle}`}
+          className="hover:text-ym-navy transition-colors"
         >
-          {item.product_title}
-        </Text>
+          <Text
+            className="text-sm font-medium text-ym-fg"
+            data-testid="product-title"
+          >
+            {item.product_title}
+          </Text>
+        </LocalizedClientLink>
         <LineItemOptions variant={item.variant} data-testid="product-variant" />
       </Table.Cell>
 
       {type === "full" && (
-        <Table.Cell>
-          <div className="flex gap-2 items-center w-28">
+        <Table.Cell className="py-4">
+          <div className="flex gap-2.5 items-center w-28">
             <DeleteButton id={item.id} data-testid="product-delete-button" />
             <CartItemSelect
               value={item.quantity}
               onChange={(value) => changeQuantity(parseInt(value.target.value))}
-              className="w-14 h-10 p-4"
+              className="w-16 h-10"
               data-testid="product-select-button"
             >
               {Array.from(

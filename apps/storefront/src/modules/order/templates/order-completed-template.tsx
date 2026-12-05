@@ -1,3 +1,4 @@
+import { ymStoreConfig } from "@lib/ym-config"
 import { Heading } from "@modules/common/components/ui"
 import { cookies as nextCookies } from "next/headers"
 
@@ -22,26 +23,36 @@ export default async function OrderCompletedTemplate({
   const isOnboarding = cookies.get("_medusa_onboarding")?.value === "true"
 
   return (
-    <div className="py-6 min-h-[calc(100vh-64px)]">
-      <div className="content-container flex flex-col justify-center items-center gap-y-10 max-w-4xl h-full w-full">
+    <div className="py-10 small:py-14 min-h-[calc(100vh-64px)] bg-ym-bg text-ym-fg">
+      <div className="content-container flex flex-col justify-center items-center gap-y-8 max-w-4xl h-full w-full">
         {isOnboarding && <OnboardingCta orderId={order.id} />}
         <div
-          className="flex flex-col gap-4 max-w-4xl h-full bg-white w-full py-10"
+          className="flex flex-col gap-6 max-w-4xl h-full border border-ym-border bg-white w-full p-6 xsmall:p-10"
           data-testid="order-complete-container"
         >
-          <Heading
-            level="h1"
-            className="flex flex-col gap-y-3 text-ui-fg-base text-3xl mb-4"
-          >
-            <span>Thank you!</span>
-            <span>Your order was placed successfully.</span>
-          </Heading>
+          <div className="border-b border-ym-border pb-6 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-navy">
+              {ymStoreConfig.brand.wordmark} &bull; Order Confirmed
+            </p>
+            <Heading
+              level="h1"
+              className="flex flex-col gap-y-1 text-ym-fg text-3xl xsmall:text-4xl font-semibold tracking-[-0.02em] leading-[1.1]"
+            >
+              <span>Thank you.</span>
+              <span>Your order was placed successfully.</span>
+            </Heading>
+          </div>
           <OrderDetails order={order} />
-          <Heading level="h2" className="flex flex-row text-3xl-regular">
-            Summary
-          </Heading>
-          <Items order={order} />
-          <CartTotals totals={order} />
+          <div className="pt-4 border-t border-ym-border space-y-4">
+            <Heading
+              level="h2"
+              className="text-xl font-semibold tracking-tight text-ym-fg"
+            >
+              Summary
+            </Heading>
+            <Items order={order} />
+            <CartTotals totals={order} />
+          </div>
           <ShippingDetails order={order} />
           <PaymentDetails order={order} />
           <Help />

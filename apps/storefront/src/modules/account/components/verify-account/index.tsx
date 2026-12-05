@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@modules/common/components/ui"
 import { confirmEmailVerification } from "@lib/data/customer"
+import { ymStoreConfig } from "@lib/ym-config"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 type VerificationState = "verifying" | "success" | "error"
@@ -34,36 +35,51 @@ const VerifyAccount = () => {
 
   return (
     <div
-      className="max-w-sm w-full flex flex-col items-center text-center gap-y-4"
+      className="max-w-md w-full border border-ym-border bg-white p-8 xsmall:p-10 flex flex-col items-center text-center gap-y-5"
       data-testid="verify-account-page"
     >
-      <h1 className="text-large-semi uppercase">Email verification</h1>
+      <div className="space-y-1.5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-slate">
+          {ymStoreConfig.brand.wordmark}
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-ym-fg">
+          Email verification
+        </h1>
+      </div>
 
       {state === "verifying" && (
-        <p className="text-base-regular text-ui-fg-base">
-          Verifying your email...
-        </p>
+        <p className="text-sm text-ym-muted">Verifying your email...</p>
       )}
 
       {state === "success" && (
         <>
-          <p className="text-base-regular text-ui-fg-base">
+          <p className="text-sm text-ym-muted">
             Your email is verified. You can now sign in to your account.
           </p>
           <LocalizedClientLink href="/account">
-            <Button variant="primary">Go to sign in</Button>
+            <Button
+              variant="primary"
+              className="h-11 px-7 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none"
+            >
+              Go to sign in
+            </Button>
           </LocalizedClientLink>
         </>
       )}
 
       {state === "error" && (
         <>
-          <p className="text-base-regular text-ui-fg-base">
+          <p className="text-sm text-ym-muted">
             This verification link is invalid or has expired. Sign in to receive
             a new verification email.
           </p>
           <LocalizedClientLink href="/account">
-            <Button variant="secondary">Go to sign in</Button>
+            <Button
+              variant="secondary"
+              className="h-11 px-7 rounded-none border border-ym-navy bg-white text-ym-navy hover:bg-ym-navy hover:text-white text-xs font-semibold uppercase tracking-[0.18em] shadow-none"
+            >
+              Go to sign in
+            </Button>
           </LocalizedClientLink>
         </>
       )}

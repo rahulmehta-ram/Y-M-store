@@ -51,7 +51,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <ManualTestPaymentButton notReady={notReady} data-testid={dataTestId} />
       )
     default:
-      return <Button disabled>Select a payment method</Button>
+      return (
+        <Button
+          disabled
+          className="h-12 px-7 rounded-none text-xs font-semibold uppercase tracking-[0.18em]"
+        >
+          Select a payment method
+        </Button>
+      )
   }
 }
 
@@ -157,6 +164,7 @@ const StripePaymentButton = ({
         disabled={disabled || notReady}
         onClick={handlePayment}
         size="large"
+        className="w-full small:w-auto h-12 px-8 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none"
         isLoading={submitting}
         data-testid={dataTestId}
       >
@@ -197,6 +205,7 @@ const ManualTestPaymentButton = ({ notReady }: { notReady: boolean }) => {
         isLoading={submitting}
         onClick={handlePayment}
         size="large"
+        className="w-full small:w-auto h-12 px-8 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none"
         data-testid="submit-order-button"
       >
         Place order
