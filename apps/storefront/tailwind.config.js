@@ -33,6 +33,15 @@ module.exports = {
           80: "#1F2937",
           90: "#111827",
         },
+        ym: {
+          bg: "#FFFFFF",
+          fg: "#111111",
+          navy: "#112B46",
+          slate: "#3F4F60",
+          surface: "#DCD3CA",
+          border: "#E6E2DC",
+          muted: "#4A4D52",
+        },
       },
       borderRadius: {
         none: "0px",
@@ -59,13 +68,11 @@ module.exports = {
       },
       fontFamily: {
         sans: [
-          "Inter",
+          "var(--font-archivo)",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
           "Roboto",
-          "Helvetica Neue",
-          "Ubuntu",
           "sans-serif",
         ],
       },

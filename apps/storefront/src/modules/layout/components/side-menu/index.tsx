@@ -1,23 +1,21 @@
 "use client"
 
-import { Popover, PopoverPanel, Transition } from "@headlessui/react"
+import { Dialog, Transition } from "@headlessui/react"
+import { Locale } from "@lib/data/locales"
 import useToggleState from "@lib/hooks/use-toggle-state"
-import { ArrowRightMini, XMark } from "@medusajs/icons"
+import { ymStoreConfig } from "@lib/ym-config"
+import { ArrowRightMini } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
-import { Text, clx } from "@modules/common/components/ui"
-import { Fragment } from "react"
+import { clx } from "@modules/common/components/ui"
+import { Fragment, useState } from "react"
 import CountrySelect from "../country-select"
 import LanguageSelect from "../language-select"
-import { Locale } from "@lib/data/locales"
-
-
-const SideMenuItems = {
-  Home: "/",
-  Store: "/store",
-  Account: "/account",
-  Cart: "/cart",
-}
+import {
+  YmCloseIcon,
+  YmMenuIcon,
+  YmWordmark,
+} from "../ym-icons"
 
 type SideMenuProps = {
   regions: HttpTypes.StoreRegion[] | null
@@ -25,104 +23,147 @@ type SideMenuProps = {
   currentLocale: string | null
 }
 
+const DRAWER_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Shop All", href: "/store" },
+  { label: "Clothing", href: "/store" },
+  { label: "Jewellery", href: "/store" },
+  { label: "Our Story", href: "/#editorial-story" },
+  { label: "Account", href: "/account" },
+  { label: "Shopping Bag", href: "/cart" },
+  { label: "Customer Support", href: "/contact" },
+]
+
 const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
+  const [isOpen, setIsOpen] = useState(false)
   const countryToggleState = useToggleState()
   const languageToggleState = useToggleState()
 
+  const close = () => setIsOpen(false)
+
   return (
-    <div className="h-full">
-      <div className="flex items-center h-full">
-        <Popover className="h-full flex">
-          {({ open, close }) => (
-            <>
-              <div className="relative flex h-full">
-                <Popover.Button
-                  data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
-                >
-                  Menu
-                </Popover.Button>
-              </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        data-testid="nav-menu-button"
+        aria-label="Open navigation menu"
+        aria-expanded={isOpen}
+        className="inline-flex items-center gap-2 py-2 text-xs uppercase tracking-[0.16em] text-ym-fg hover:text-ym-navy transition-colors"
+      >
+        <YmMenuIcon className="w-5 h-5" />
+        <span className="hidden small:inline font-medium">Menu</span>
+      </button>
 
-              {open && (
-                <div
-                  className="fixed inset-0 z-[50] bg-black/0 pointer-events-auto"
-                  onClick={close}
-                  data-testid="side-menu-backdrop"
-                />
-              )}
+      <Transition appear show={isOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[80]" onClose={close}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
+          >
+            <div
+              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              data-testid="side-menu-backdrop"
+            />
+          </Transition.Child>
 
-              <Transition
-                show={open}
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-y-0 left-0 flex max-w-full pr-10">
+              <Transition.Child
                 as={Fragment}
-                enter="transition ease-out duration-150"
-                enterFrom="opacity-0"
-                enterTo="opacity-100 backdrop-blur-2xl"
-                leave="transition ease-in duration-150"
-                leaveFrom="opacity-100 backdrop-blur-2xl"
-                leaveTo="opacity-0"
+                enter="transform transition ease-in-out duration-300"
+                enterFrom="-translate-x-full"
+                enterTo="translate-x-0"
+                leave="transform transition ease-in-out duration-200"
+                leaveFrom="translate-x-0"
+                leaveTo="-translate-x-full"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-ui-fg-on-color m-2 backdrop-blur-2xl">
-                  <div
-                    data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
+                <Dialog.Panel
+                  className="pointer-events-auto w-screen max-w-sm bg-ym-navy text-white shadow-2xl flex flex-col h-full"
+                  data-testid="nav-menu-popup"
+                >
+                  <div className="flex items-center justify-between px-6 h-16 border-b border-ym-slate/60">
+                    <Dialog.Title className="sr-only">
+                      {ymStoreConfig.brand.name} Navigation Menu
+                    </Dialog.Title>
+                    <YmWordmark inverted />
+                    <button
+                      type="button"
+                      data-testid="close-menu-button"
+                      onClick={close}
+                      aria-label="Close navigation menu"
+                      className="p-2 -mr-2 text-white/80 hover:text-white transition-colors"
+                    >
+                      <YmCloseIcon className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <nav
+                    aria-label="Drawer navigation"
+                    className="flex-1 overflow-y-auto px-6 py-8"
                   >
-                    <div className="flex justify-end" id="xmark">
-                      <button
-                        data-testid="close-menu-button"
-                        onClick={close}
-                        aria-label="Close menu"
-                      >
-                        <XMark />
-                      </button>
-                    </div>
-                    <ul className="flex flex-col gap-6 items-start justify-start">
-                      {Object.entries(SideMenuItems).map(([name, href]) => {
-                        return (
-                          <li key={name}>
-                            <LocalizedClientLink
-                              href={href}
-                              className="text-3xl leading-10 hover:text-ui-fg-disabled"
-                              onClick={close}
-                              data-testid={`${name.toLowerCase()}-link`}
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-white/60 mb-5">
+                      Navigation
+                    </p>
+                    <ul className="flex flex-col divide-y divide-ym-slate/40">
+                      {DRAWER_LINKS.map((item) => (
+                        <li key={item.label}>
+                          <LocalizedClientLink
+                            href={item.href}
+                            onClick={close}
+                            data-testid={`${item.label
+                              .toLowerCase()
+                              .replace(/\s+/g, "-")}-link`}
+                            className="flex items-center justify-between py-3.5 text-lg font-medium tracking-wide text-white hover:text-ym-surface transition-colors"
+                          >
+                            <span>{item.label}</span>
+                            <span
+                              aria-hidden="true"
+                              className="text-xs text-white/50"
                             >
-                              {name}
-                            </LocalizedClientLink>
-                          </li>
-                        )
-                      })}
+                              &rarr;
+                            </span>
+                          </LocalizedClientLink>
+                        </li>
+                      ))}
                     </ul>
-                    <div className="flex flex-col gap-y-6">
-                      {!!locales?.length && (
-                        <div
-                          className="flex justify-between"
-                          onMouseEnter={languageToggleState.open}
-                          onMouseLeave={languageToggleState.close}
-                        >
-                          <LanguageSelect
-                            toggleState={languageToggleState}
-                            locales={locales}
-                            currentLocale={currentLocale}
-                          />
-                          <ArrowRightMini
-                            className={clx(
-                              "transition-transform duration-150",
-                              languageToggleState.state ? "-rotate-90" : ""
-                            )}
-                          />
-                        </div>
-                      )}
+                  </nav>
+
+                  <div className="border-t border-ym-slate/60 px-6 py-5 bg-ym-navy space-y-4">
+                    {!!locales?.length && (
                       <div
-                        className="flex justify-between"
+                        className="flex items-center justify-between text-white/90"
+                        onMouseEnter={languageToggleState.open}
+                        onMouseLeave={languageToggleState.close}
+                      >
+                        <LanguageSelect
+                          toggleState={languageToggleState}
+                          locales={locales}
+                          currentLocale={currentLocale}
+                        />
+                        <ArrowRightMini
+                          className={clx(
+                            "transition-transform duration-150",
+                            languageToggleState.state ? "-rotate-90" : ""
+                          )}
+                        />
+                      </div>
+                    )}
+                    {regions && (
+                      <div
+                        className="flex items-center justify-between text-white/90"
                         onMouseEnter={countryToggleState.open}
                         onMouseLeave={countryToggleState.close}
                       >
-                        {regions && (
-                          <CountrySelect
-                            toggleState={countryToggleState}
-                            regions={regions}
-                          />
-                        )}
+                        <CountrySelect
+                          toggleState={countryToggleState}
+                          regions={regions}
+                        />
                         <ArrowRightMini
                           className={clx(
                             "transition-transform duration-150",
@@ -130,19 +171,19 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                           )}
                         />
                       </div>
-                      <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Medusa Store. All rights
-                        reserved.
-                      </Text>
-                    </div>
+                    )}
+                    <p className="text-[11px] text-white/65 tracking-wide pt-1">
+                      &copy; {new Date().getFullYear()}{" "}
+                      {ymStoreConfig.brand.name}. All rights reserved.
+                    </p>
                   </div>
-                </PopoverPanel>
-              </Transition>
-            </>
-          )}
-        </Popover>
-      </div>
-    </div>
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
+    </>
   )
 }
 

@@ -2,6 +2,37 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+:root {
+  --ym-bg: #ffffff;
+  --ym-fg: #111111;
+  --ym-navy: #112b46;
+  --ym-slate: #3f4f60;
+  --ym-surface: #dcd3ca;
+  --ym-border: #e6e2dc;
+  --ym-muted: #4a4d52;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    background-color: var(--ym-bg);
+    color: var(--ym-fg);
+  }
+
+  body {
+    font-family: var(--font-archivo), ui-sans-serif, system-ui, -apple-system,
+      sans-serif;
+    background-color: var(--ym-bg);
+    color: var(--ym-fg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ym-navy);
+    outline-offset: 2px;
+  }
+}
+
 @layer utilities {
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {

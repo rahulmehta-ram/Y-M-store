@@ -37,11 +37,14 @@ export default async function ProductPreview({
           size="full"
           isFeatured={isFeatured}
         />
-        <div className="flex txt-compact-medium mt-4 justify-between">
-          <Text className="text-ui-fg-subtle" data-testid="product-title">
+        <div className="flex flex-col xsmall:flex-row xsmall:items-baseline mt-3 justify-between gap-1.5">
+          <Text
+            className="text-sm font-medium text-ym-fg group-hover:text-ym-navy transition-colors"
+            data-testid="product-title"
+          >
             {product.title}
           </Text>
-          <div className="flex items-center gap-x-2">
+          <div className="flex items-center gap-x-2 text-xs font-medium text-ym-muted shrink-0">
             {cheapestPrice && <PreviewPrice price={cheapestPrice} />}
           </div>
         </div>

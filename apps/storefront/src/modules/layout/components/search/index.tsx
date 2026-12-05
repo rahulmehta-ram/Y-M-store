@@ -1,6 +1,5 @@
 "use client"
 
-import { MagnifyingGlass } from "@medusajs/icons"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -17,6 +16,7 @@ import useSearchSettled from "@lib/hooks/use-search-settled"
 import useToggleState from "@lib/hooks/use-toggle-state"
 import { PRODUCT_INDEX_NAME, searchClient } from "@lib/search-client"
 import { Text } from "@modules/common/components/ui"
+import { YmSearchIcon } from "../ym-icons"
 import SearchDrawer from "./drawer"
 import SearchHit, { ProductHit } from "./hit"
 
@@ -49,8 +49,8 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
 
   return (
     <>
-      <div className="flex items-center gap-x-3 border-b border-ui-border-base px-4">
-        <MagnifyingGlass className="shrink-0 text-ui-fg-muted" />
+      <div className="flex items-center gap-x-3 border-b border-ym-border px-6">
+        <YmSearchIcon className="shrink-0 w-[18px] h-[18px] text-ym-muted" />
         <input
           type="search"
           value={inputValue}
@@ -58,10 +58,10 @@ const SearchPanel = ({ onNavigate }: { onNavigate: () => void }) => {
             setInputValue(event.target.value)
             refine(event.target.value)
           }}
-          placeholder="Search products"
+          placeholder="Search products..."
           aria-label="Search products"
           autoFocus
-          className="txt-medium w-full bg-transparent py-4 text-ui-fg-base outline-none placeholder:text-ui-fg-muted"
+          className="text-sm w-full bg-transparent py-4 text-ym-fg outline-none placeholder:text-ym-muted"
           data-testid="search-input"
         />
       </div>
@@ -129,10 +129,11 @@ const Search = () => {
           open()
         }}
         aria-label="Search products"
-        className="flex items-center hover:text-ui-fg-base"
+        className="inline-flex items-center gap-1.5 py-2 text-xs uppercase tracking-[0.16em] text-ym-fg hover:text-ym-navy transition-colors"
         data-testid="nav-search-button"
       >
-        <MagnifyingGlass />
+        <YmSearchIcon className="w-[18px] h-[18px]" />
+        <span className="hidden small:inline font-medium">Search</span>
       </Link>
 
       <SearchDrawer isOpen={isOpen} close={close}>

@@ -1,23 +1,17 @@
 "use client"
 
-import {
-  Popover,
-  PopoverButton,
-  PopoverPanel,
-  Transition,
-} from "@headlessui/react"
-import { retrieveCart } from "@lib/data/cart"
-import { CART_UPDATED_EVENT } from "@lib/util/cart-events"
+import { Dialog, Transition } from "@headlessui/react"
+import { deleteLineItem, retrieveCart, updateLineItem } from "@lib/data/cart"
+import { CART_UPDATED_EVENT, notifyCartUpdated } from "@lib/util/cart-events"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Button } from "@modules/common/components/ui"
 import DeleteButton from "@modules/common/components/delete-button"
 import LineItemOptions from "@modules/common/components/line-item-options"
 import LineItemPrice from "@modules/common/components/line-item-price"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Thumbnail from "@modules/products/components/thumbnail"
-import { usePathname } from "next/navigation"
-import { Fragment, useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
+import { YmBagIcon, YmCloseIcon } from "../ym-icons"
 
 const countItems = (cart?: HttpTypes.StoreCart | null) =>
   cart?.items?.reduce((acc, item) => acc + item.quantity, 0) || 0
@@ -27,231 +21,284 @@ const CartDropdown = ({
 }: {
   cart?: HttpTypes.StoreCart | null
 }) => {
-  // Statically rendered pages can't read the cart cookie, so the cart is loaded in the browser.
+  // Statically rendered pages cannot read the cart cookie on the server, so load in the browser and refresh on updates.
   const [clientCart, setClientCart] = useState<HttpTypes.StoreCart | null>(null)
-  const cartState = serverCart ?? clientCart
-  const [activeTimer, setActiveTimer] = useState<NodeJS.Timeout | undefined>(
-    undefined
-  )
-  const [cartDropdownOpen, setCartDropdownOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false)
+  const [updatingItemId, setUpdatingItemId] = useState<string | null>(null)
 
-  const open = () => setCartDropdownOpen(true)
-  const close = () => setCartDropdownOpen(false)
-
+  const cartState = clientCart ?? serverCart
   const totalItems = countItems(cartState)
-
   const subtotal = cartState?.subtotal ?? 0
-  const itemRef = useRef<number>(totalItems || 0)
 
   useEffect(() => {
-    if (serverCart) {
-      return
+    const syncCart = () => {
+      retrieveCart()
+        .then((cart) => setClientCart(cart))
+        .catch(() => {})
     }
 
-    let isInitialLoad = true
-    const load = () =>
-      retrieveCart()
-        .then((cart) => {
-          if (isInitialLoad) {
-            // Don't auto-open the dropdown for items that were already in the cart.
-            itemRef.current = countItems(cart)
-            isInitialLoad = false
-          }
-          setClientCart(cart)
-        })
-        .catch(() => {})
+    if (!serverCart) {
+      syncCart()
+    }
 
-    load()
-    window.addEventListener(CART_UPDATED_EVENT, load)
-    return () => window.removeEventListener(CART_UPDATED_EVENT, load)
+    window.addEventListener(CART_UPDATED_EVENT, syncCart)
+    return () => window.removeEventListener(CART_UPDATED_EVENT, syncCart)
   }, [serverCart])
 
-  const timedOpen = () => {
-    open()
+  const sortedItems = cartState?.items?.length
+    ? [...cartState.items].sort((a, b) =>
+        (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
+      )
+    : []
 
-    const timer = setTimeout(close, 5000)
+  const open = () => setIsOpen(true)
+  const close = () => setIsOpen(false)
 
-    setActiveTimer(timer)
-  }
-
-  const openAndCancel = () => {
-    if (activeTimer) {
-      clearTimeout(activeTimer)
-    }
-
-    open()
-  }
-
-  // Clean up the timer when the component unmounts
-  useEffect(() => {
-    return () => {
-      if (activeTimer) {
-        clearTimeout(activeTimer)
+  const handleQuantityChange = async (lineId: string, nextQuantity: number) => {
+    setUpdatingItemId(lineId)
+    try {
+      if (nextQuantity <= 0) {
+        await deleteLineItem(lineId)
+      } else {
+        await updateLineItem({ lineId, quantity: nextQuantity })
       }
+      notifyCartUpdated()
+    } finally {
+      setUpdatingItemId(null)
     }
-  }, [activeTimer])
-
-  const pathname = usePathname()
-
-  // open cart dropdown when modifying the cart items, but only if we're not on the cart page
-  useEffect(() => {
-    if (itemRef.current !== totalItems && !pathname.includes("/cart")) {
-      timedOpen()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalItems, itemRef.current])
+  }
 
   return (
-    <div
-      className="h-full z-50"
-      onMouseEnter={openAndCancel}
-      onMouseLeave={close}
-    >
-      <Popover className="relative h-full">
-        <PopoverButton className="h-full">
-          <LocalizedClientLink
-            className="hover:text-ui-fg-base"
-            href="/cart"
-            data-testid="nav-cart-link"
-          >{`Cart (${totalItems})`}</LocalizedClientLink>
-        </PopoverButton>
-        <Transition
-          show={cartDropdownOpen}
-          as={Fragment}
-          enter="transition ease-out duration-200"
-          enterFrom="opacity-0 translate-y-1"
-          enterTo="opacity-100 translate-y-0"
-          leave="transition ease-in duration-150"
-          leaveFrom="opacity-100 translate-y-0"
-          leaveTo="opacity-0 translate-y-1"
-        >
-          <PopoverPanel
-            static
-            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-white border-x border-b border-gray-200 w-[420px] text-ui-fg-base"
-            data-testid="nav-cart-dropdown"
+    <>
+      <button
+        type="button"
+        onClick={open}
+        aria-label={`Open shopping bag, ${totalItems} item${
+          totalItems === 1 ? "" : "s"
+        }`}
+        aria-expanded={isOpen}
+        data-testid="nav-cart-link"
+        className="inline-flex items-center gap-2 py-2 text-xs uppercase tracking-[0.16em] text-ym-fg hover:text-ym-navy transition-colors"
+      >
+        <YmBagIcon className="w-[18px] h-[18px]" />
+        <span className="hidden xsmall:inline font-medium">Cart</span>
+        <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-ym-navy text-white text-[10px] font-semibold">
+          {totalItems}
+        </span>
+      </button>
+
+      <Transition appear show={isOpen} as={Fragment}>
+        <Dialog as="div" className="relative z-[80]" onClose={close}>
+          <Transition.Child
+            as={Fragment}
+            enter="ease-out duration-300"
+            enterFrom="opacity-0"
+            enterTo="opacity-100"
+            leave="ease-in duration-200"
+            leaveFrom="opacity-100"
+            leaveTo="opacity-0"
           >
-            <div className="p-4 flex items-center justify-center">
-              <h3 className="text-large-semi">Cart</h3>
-            </div>
-            {cartState && cartState.items?.length ? (
-              <>
-                <div className="overflow-y-scroll max-h-[402px] px-4 grid grid-cols-1 gap-y-8 no-scrollbar p-px">
-                  {cartState.items
-                    .sort((a, b) => {
-                      return (a.created_at ?? "") > (b.created_at ?? "")
-                        ? -1
-                        : 1
-                    })
-                    .map((item) => (
-                      <div
-                        className="grid grid-cols-[122px_1fr] gap-x-4"
-                        key={item.id}
-                        data-testid="cart-item"
-                      >
-                        <LocalizedClientLink
-                          href={`/products/${item.product_handle}`}
-                          className="w-24"
-                        >
-                          <Thumbnail
-                            thumbnail={item.thumbnail}
-                            images={item.variant?.product?.images}
-                            size="square"
-                          />
-                        </LocalizedClientLink>
-                        <div className="flex flex-col justify-between flex-1">
-                          <div className="flex flex-col flex-1">
-                            <div className="flex items-start justify-between">
-                              <div className="flex flex-col overflow-ellipsis whitespace-nowrap mr-4 w-[180px]">
-                                <h3 className="text-base-regular overflow-hidden text-ellipsis">
-                                  <LocalizedClientLink
-                                    href={`/products/${item.product_handle}`}
-                                    data-testid="product-link"
+            <div className="fixed inset-0 bg-black/45 backdrop-blur-[2px]" />
+          </Transition.Child>
+
+          <div className="fixed inset-0 overflow-hidden">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-8">
+              <Transition.Child
+                as={Fragment}
+                enter="transform transition ease-in-out duration-300"
+                enterFrom="translate-x-full"
+                enterTo="translate-x-0"
+                leave="transform transition ease-in-out duration-200"
+                leaveFrom="translate-x-0"
+                leaveTo="translate-x-full"
+              >
+                <Dialog.Panel
+                  className="pointer-events-auto w-screen max-w-md bg-white text-ym-fg shadow-2xl border-l border-ym-border flex flex-col h-full"
+                  data-testid="nav-cart-dropdown"
+                >
+                  <div className="flex items-center justify-between px-6 h-16 border-b border-ym-border">
+                    <Dialog.Title className="text-xs font-semibold uppercase tracking-[0.2em] text-ym-fg">
+                      Shopping Bag ({totalItems})
+                    </Dialog.Title>
+                    <button
+                      type="button"
+                      onClick={close}
+                      aria-label="Close shopping bag"
+                      data-testid="close-cart-drawer"
+                      className="p-2 -mr-2 text-ym-muted hover:text-ym-fg transition-colors"
+                    >
+                      <YmCloseIcon className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  {cartState && sortedItems.length > 0 ? (
+                    <>
+                      <div className="flex-1 overflow-y-auto px-6 py-5 divide-y divide-ym-border">
+                        {sortedItems.map((item) => {
+                          const isBusy = updatingItemId === item.id
+                          return (
+                            <div
+                              className="py-5 first:pt-0 grid grid-cols-[88px_1fr] gap-4"
+                              key={item.id}
+                              data-testid="cart-item"
+                            >
+                              <LocalizedClientLink
+                                href={`/products/${item.product_handle}`}
+                                onClick={close}
+                                className="block bg-ym-surface"
+                              >
+                                <Thumbnail
+                                  thumbnail={item.thumbnail}
+                                  images={item.variant?.product?.images}
+                                  size="square"
+                                  className="!rounded-none !shadow-none !p-1 bg-ym-surface"
+                                />
+                              </LocalizedClientLink>
+
+                              <div className="flex flex-col justify-between min-w-0">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div className="min-w-0">
+                                    <h3 className="text-sm font-medium text-ym-fg truncate">
+                                      <LocalizedClientLink
+                                        href={`/products/${item.product_handle}`}
+                                        onClick={close}
+                                        data-testid="product-link"
+                                        className="hover:text-ym-navy transition-colors"
+                                      >
+                                        {item.title}
+                                      </LocalizedClientLink>
+                                    </h3>
+                                    <LineItemOptions
+                                      variant={item.variant}
+                                      data-testid="cart-item-variant"
+                                      data-value={item.variant}
+                                    />
+                                  </div>
+                                  <div className="shrink-0">
+                                    <LineItemPrice
+                                      item={item}
+                                      style="tight"
+                                      currencyCode={cartState.currency_code}
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center justify-between pt-3">
+                                  <div className="inline-flex items-center border border-ym-border">
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() =>
+                                        handleQuantityChange(
+                                          item.id,
+                                          item.quantity - 1
+                                        )
+                                      }
+                                      aria-label={`Decrease quantity of ${item.title}`}
+                                      className="w-7 h-7 flex items-center justify-center text-sm text-ym-fg hover:bg-ym-surface/50 disabled:opacity-40"
+                                    >
+                                      &minus;
+                                    </button>
+                                    <span
+                                      className="px-2.5 text-xs font-medium tabular-nums"
+                                      data-testid="cart-item-quantity"
+                                      data-value={item.quantity}
+                                    >
+                                      {item.quantity}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() =>
+                                        handleQuantityChange(
+                                          item.id,
+                                          item.quantity + 1
+                                        )
+                                      }
+                                      aria-label={`Increase quantity of ${item.title}`}
+                                      className="w-7 h-7 flex items-center justify-center text-sm text-ym-fg hover:bg-ym-surface/50 disabled:opacity-40"
+                                    >
+                                      +
+                                    </button>
+                                  </div>
+
+                                  <DeleteButton
+                                    id={item.id}
+                                    data-testid="cart-item-remove-button"
                                   >
-                                    {item.title}
-                                  </LocalizedClientLink>
-                                </h3>
-                                <LineItemOptions
-                                  variant={item.variant}
-                                  data-testid="cart-item-variant"
-                                  data-value={item.variant}
-                                />
-                                <span
-                                  data-testid="cart-item-quantity"
-                                  data-value={item.quantity}
-                                >
-                                  Quantity: {item.quantity}
-                                </span>
-                              </div>
-                              <div className="flex justify-end">
-                                <LineItemPrice
-                                  item={item}
-                                  style="tight"
-                                  currencyCode={cartState.currency_code}
-                                />
+                                    Remove
+                                  </DeleteButton>
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <DeleteButton
-                            id={item.id}
-                            className="mt-1"
-                            data-testid="cart-item-remove-button"
+                          )
+                        })}
+                      </div>
+
+                      <div className="border-t border-ym-border px-6 py-5 bg-white space-y-4">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs uppercase tracking-[0.14em] text-ym-muted">
+                            Subtotal (excl. taxes)
+                          </span>
+                          <span
+                            className="text-base font-semibold text-ym-fg"
+                            data-testid="cart-subtotal"
+                            data-value={subtotal}
                           >
-                            Remove
-                          </DeleteButton>
+                            {convertToLocale({
+                              amount: subtotal,
+                              currency_code: cartState.currency_code,
+                            })}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5">
+                          <LocalizedClientLink
+                            href="/cart"
+                            onClick={close}
+                            data-testid="go-to-cart-button"
+                            className="w-full py-3 px-5 bg-ym-navy text-white text-center text-xs font-semibold uppercase tracking-[0.18em] hover:bg-ym-slate transition-colors"
+                          >
+                            View Shopping Bag
+                          </LocalizedClientLink>
+                          <LocalizedClientLink
+                            href="/checkout"
+                            onClick={close}
+                            className="w-full py-3 px-5 border border-ym-navy text-ym-navy text-center text-xs font-semibold uppercase tracking-[0.18em] hover:bg-ym-navy hover:text-white transition-colors"
+                          >
+                            Proceed to Checkout
+                          </LocalizedClientLink>
                         </div>
                       </div>
-                    ))}
-                </div>
-                <div className="p-4 flex flex-col gap-y-4 text-small-regular">
-                  <div className="flex items-center justify-between">
-                    <span className="text-ui-fg-base font-semibold">
-                      Subtotal{" "}
-                      <span className="font-normal">(excl. taxes)</span>
-                    </span>
-                    <span
-                      className="text-large-semi"
-                      data-testid="cart-subtotal"
-                      data-value={subtotal}
-                    >
-                      {convertToLocale({
-                        amount: subtotal,
-                        currency_code: cartState.currency_code,
-                      })}
-                    </span>
-                  </div>
-                  <LocalizedClientLink href="/cart" passHref>
-                    <Button
-                      className="w-full"
-                      size="large"
-                      data-testid="go-to-cart-button"
-                    >
-                      Go to cart
-                    </Button>
-                  </LocalizedClientLink>
-                </div>
-              </>
-            ) : (
-              <div>
-                <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                  <div className="bg-gray-900 text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-white">
-                    <span>0</span>
-                  </div>
-                  <span>Your shopping bag is empty.</span>
-                  <div>
-                    <LocalizedClientLink href="/store">
-                      <>
-                        <span className="sr-only">Go to all products page</span>
-                        <Button onClick={close}>Explore products</Button>
-                      </>
-                    </LocalizedClientLink>
-                  </div>
-                </div>
-              </div>
-            )}
-          </PopoverPanel>
-        </Transition>
-      </Popover>
-    </div>
+                    </>
+                  ) : (
+                    <div className="flex-1 flex flex-col items-center justify-center px-8 text-center gap-4">
+                      <div className="w-12 h-12 rounded-full bg-ym-surface/60 text-ym-navy flex items-center justify-center">
+                        <YmBagIcon className="w-5 h-5" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-ym-fg">
+                          Your shopping bag is empty
+                        </p>
+                        <p className="text-xs text-ym-muted">
+                          Browse Y&amp;M Store pieces to add items to your bag.
+                        </p>
+                      </div>
+                      <LocalizedClientLink
+                        href="/store"
+                        onClick={close}
+                        className="mt-2 py-3 px-6 bg-ym-navy text-white text-xs font-semibold uppercase tracking-[0.18em] hover:bg-ym-slate transition-colors"
+                      >
+                        Explore the Store
+                      </LocalizedClientLink>
+                    </div>
+                  )}
+                </Dialog.Panel>
+              </Transition.Child>
+            </div>
+          </div>
+        </Dialog>
+      </Transition>
+    </>
   )
 }
 
