@@ -6,7 +6,6 @@ import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
-import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
 import { isEqual } from "lodash"
 import { useParams, usePathname } from "next/navigation"
@@ -158,7 +157,7 @@ export default function ProductActions({
           <input type="hidden" name="quantity" value="1" />
           <div>
             {(product.variants?.length ?? 0) > 1 && (
-              <div className="flex flex-col gap-y-4">
+              <div className="flex flex-col gap-y-5 pb-4 border-b border-ym-border">
                 {(product.options || []).map((option) => {
                   return (
                     <div key={option.id}>
@@ -174,21 +173,28 @@ export default function ProductActions({
                     </div>
                   )
                 })}
-                <Divider />
               </div>
             )}
           </div>
 
-          <ProductPrice product={product} variant={selectedVariant} />
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+            <ProductPrice product={product} variant={selectedVariant} />
 
-          {selectedVariant && isValidVariant && (
-            <p
-              className="text-small-regular text-ui-fg-subtle"
-              data-testid="product-availability"
-            >
-              {inStock ? "In stock" : "Out of stock"}
-            </p>
-          )}
+            {selectedVariant && isValidVariant && (
+              <p
+                className="inline-flex items-center gap-2 border border-ym-border bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ym-fg"
+                data-testid="product-availability"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${
+                    inStock ? "bg-ym-navy" : "bg-ym-muted/50"
+                  }`}
+                />
+                <span>{inStock ? "In stock" : "Out of stock"}</span>
+              </p>
+            )}
+          </div>
 
           <Button
             type="submit"
@@ -200,7 +206,7 @@ export default function ProductActions({
               !isValidVariant
             }
             variant="primary"
-            className="w-full h-10"
+            className="w-full h-12 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none transition-colors"
             isLoading={isAdding}
             data-testid="add-product-button"
           >
@@ -208,7 +214,7 @@ export default function ProductActions({
               ? "Select variant"
               : !inStock || !isValidVariant
               ? "Out of stock"
-              : "Add to cart"}
+              : "Add to bag"}
           </Button>
         </form>
         <MobileActions

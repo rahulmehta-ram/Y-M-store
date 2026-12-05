@@ -26,12 +26,12 @@ const SearchForm = ({ countryCode, defaultValue, className }: SearchFormProps) =
       type="search"
       name="q"
       defaultValue={defaultValue}
-      placeholder="Search products"
-      className="flex-1 h-10 px-4 border rounded-md border-ui-border-base bg-ui-bg-field txt-compact-medium"
+      placeholder="Search clothing, jewellery, essentials..."
+      className="flex-1 h-11 px-4 border border-ym-border bg-white text-sm text-ym-fg placeholder:text-ym-muted/70 focus:outline-none focus:border-ym-navy"
     />
     <button
       type="submit"
-      className="h-10 px-4 rounded-md bg-black text-white hover:bg-gray-800"
+      className="h-11 px-6 bg-ym-navy text-white text-xs font-semibold uppercase tracking-[0.18em] hover:bg-ym-slate transition-colors cursor-pointer"
     >
       Search
     </button>

@@ -19,17 +19,25 @@ const FilterRadioGroup = ({
   "data-testid": dataTestId,
 }: FilterRadioGroupProps) => {
   return (
-    <div className="flex gap-x-3 flex-col gap-y-3">
-      <Text className="txt-compact-small-plus text-ui-fg-muted">{title}</Text>
-      <RadioGroup data-testid={dataTestId}>
+    <div className="flex flex-col gap-y-3">
+      <Text className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ym-slate">
+        {title}
+      </Text>
+      <RadioGroup data-testid={dataTestId} className="space-y-1.5">
         {items?.map((i) => (
-          <div
-            key={i.value}
-            className={clx("flex items-center", {
-              "ml-[-23px]": i.value === value,
-            })}
-          >
-            {i.value === value && <EllipseMiniSolid className="mr-2" />}
+          <div key={i.value} className="flex items-center gap-x-2">
+            <span
+              aria-hidden="true"
+              className={clx(
+                "inline-flex w-3 items-center justify-center text-ym-navy",
+                {
+                  "opacity-100": i.value === value,
+                  "opacity-0": i.value !== value,
+                }
+              )}
+            >
+              <EllipseMiniSolid />
+            </span>
             <RadioGroup.Item
               checked={i.value === value}
               onChange={() => handleChange(i.value)}
@@ -40,9 +48,10 @@ const FilterRadioGroup = ({
             <Label
               htmlFor={i.value}
               className={clx(
-                "!txt-compact-small !transform-none text-ui-fg-subtle hover:cursor-pointer",
+                "!text-xs !transform-none tracking-wide hover:cursor-pointer transition-colors",
                 {
-                  "text-ui-fg-base": i.value === value,
+                  "font-semibold text-ym-navy": i.value === value,
+                  "text-ym-muted hover:text-ym-fg": i.value !== value,
                 }
               )}
               data-testid="radio-label"

@@ -50,13 +50,15 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
 
   if (status === "error") {
     return (
-      <Text
-        className="py-16 text-center text-ui-fg-error"
+      <div
+        className="border border-rose-200 bg-rose-50 px-6 py-10 text-center"
         data-testid="products-error"
       >
-        Couldn&apos;t load products
-        {error?.message ? `: ${error.message}` : "."}
-      </Text>
+        <Text className="text-sm font-medium text-rose-800">
+          Couldn&apos;t load products
+          {error?.message ? `: ${error.message}` : "."}
+        </Text>
+      </div>
     )
   }
 
@@ -65,12 +67,17 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
       {showSkeleton ? (
         <SkeletonProductGrid numberOfProducts={hitsPerPage} />
       ) : !items.length ? (
-        <Text
-          className="py-16 text-center text-ui-fg-subtle"
+        <div
+          className="border border-ym-border bg-ym-surface/25 px-6 py-14 text-center space-y-2"
           data-testid="no-products"
         >
-          No products matched these filters.
-        </Text>
+          <Text className="text-base font-medium text-ym-fg">
+            No products matched these filters.
+          </Text>
+          <Text className="text-xs text-ym-muted">
+            Adjust or clear active filters to view available pieces.
+          </Text>
+        </div>
       ) : (
         <ul
           className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
@@ -84,15 +91,21 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
                   className="group"
                 >
                   <div data-testid="product-wrapper">
-                    <Thumbnail thumbnail={hit.thumbnail} size="full" />
-                    <div className="flex txt-compact-medium mt-4 justify-between">
+                    <Thumbnail
+                      thumbnail={hit.thumbnail}
+                      alt={hit.title ?? ""}
+                      size="full"
+                    />
+                    <div className="flex flex-col xsmall:flex-row xsmall:items-baseline mt-3 justify-between gap-1.5">
                       <Text
-                        className="text-ui-fg-subtle"
+                        className="text-sm font-medium text-ym-fg group-hover:text-ym-navy transition-colors"
                         data-testid="product-title"
                       >
                         {hit.title}
                       </Text>
-                      <HitPrice hit={hit} currencyCode={currencyCode} />
+                      <div className="text-xs font-medium text-ym-muted shrink-0">
+                        <HitPrice hit={hit} currencyCode={currencyCode} />
+                      </div>
                     </div>
                   </div>
                 </LocalizedClientLink>

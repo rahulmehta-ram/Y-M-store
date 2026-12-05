@@ -43,30 +43,48 @@ const ProductTabs = ({ product }: ProductTabsProps) => {
 
 const ProductInfoTab = ({ product }: ProductTabsProps) => {
   return (
-    <div className="text-small-regular py-8">
-      <div className="grid grid-cols-2 gap-x-8">
-        <div className="flex flex-col gap-y-4">
+    <div className="text-xs leading-relaxed py-5 text-ym-muted">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4">
+        <div className="flex flex-col gap-y-3">
           <div>
-            <span className="font-semibold">Material</span>
-            <p>{product.material ? product.material : "-"}</p>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ym-slate">
+              Material
+            </span>
+            <p className="mt-0.5 text-ym-fg">
+              {product.material ? product.material : "-"}
+            </p>
           </div>
           <div>
-            <span className="font-semibold">Country of origin</span>
-            <p>{product.origin_country ? product.origin_country : "-"}</p>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ym-slate">
+              Origin
+            </span>
+            <p className="mt-0.5 text-ym-fg">
+              {product.origin_country ? product.origin_country : "-"}
+            </p>
           </div>
           <div>
-            <span className="font-semibold">Type</span>
-            <p>{product.type ? product.type.value : "-"}</p>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ym-slate">
+              Type
+            </span>
+            <p className="mt-0.5 text-ym-fg">
+              {product.type ? product.type.value : "-"}
+            </p>
           </div>
         </div>
-        <div className="flex flex-col gap-y-4">
+        <div className="flex flex-col gap-y-3">
           <div>
-            <span className="font-semibold">Weight</span>
-            <p>{product.weight ? `${product.weight} g` : "-"}</p>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ym-slate">
+              Weight
+            </span>
+            <p className="mt-0.5 text-ym-fg">
+              {product.weight ? `${product.weight} g` : "-"}
+            </p>
           </div>
           <div>
-            <span className="font-semibold">Dimensions</span>
-            <p>
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-ym-slate">
+              Dimensions
+            </span>
+            <p className="mt-0.5 text-ym-fg">
               {product.length && product.width && product.height
                 ? `${product.length}L x ${product.width}W x ${product.height}H`
                 : "-"}
@@ -80,36 +98,39 @@ const ProductInfoTab = ({ product }: ProductTabsProps) => {
 
 const ShippingInfoTab = () => {
   return (
-    <div className="text-small-regular py-8">
-      <div className="grid grid-cols-1 gap-y-8">
-        <div className="flex items-start gap-x-2">
+    <div className="text-xs leading-relaxed py-5 text-ym-muted">
+      <div className="grid grid-cols-1 gap-y-5">
+        <div className="flex items-start gap-x-3">
           <FastDelivery />
           <div>
-            <span className="font-semibold">Fast delivery</span>
-            <p className="max-w-sm">
-              Your package will arrive in 3-5 business days at your pick up
-              location or in the comfort of your home.
+            <span className="font-semibold text-ym-fg">
+              India &amp; international dispatch
+            </span>
+            <p className="max-w-sm mt-0.5">
+              Shipping methods and regional delivery rates are displayed for
+              your destination before payment at checkout.
             </p>
           </div>
         </div>
-        <div className="flex items-start gap-x-2">
+        <div className="flex items-start gap-x-3">
           <Refresh />
           <div>
-            <span className="font-semibold">Simple exchanges</span>
-            <p className="max-w-sm">
-              Is the fit not quite right? No worries - we&apos;ll exchange your
-              product for a new one.
+            <span className="font-semibold text-ym-fg">Careful packaging</span>
+            <p className="max-w-sm mt-0.5">
+              Clothing garments and jewellery pieces ship in protective studio
+              packaging suitable for transit and storage.
             </p>
           </div>
         </div>
-        <div className="flex items-start gap-x-2">
+        <div className="flex items-start gap-x-3">
           <Back />
           <div>
-            <span className="font-semibold">Easy returns</span>
-            <p className="max-w-sm">
-              Just return your product and we&apos;ll refund your money. No
-              questions asked – we&apos;ll do our best to make sure your return
-              is hassle-free.
+            <span className="font-semibold text-ym-fg">
+              Returns &amp; client care
+            </span>
+            <p className="max-w-sm mt-0.5">
+              Review our Returns &amp; Exchanges policy or reach Customer
+              Concierge for sizing and checkout assistance.
             </p>
           </div>
         </div>

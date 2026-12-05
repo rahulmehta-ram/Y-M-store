@@ -55,9 +55,9 @@ const OptionsPicker = ({
   }
 
   return (
-    <div className="flex flex-col gap-y-4">
-      <div className="flex items-center justify-between px-1">
-        <span className="txt-compact-small-plus text-ui-fg-subtle">
+    <div className="flex flex-col gap-y-4 border-t border-ym-border pt-4">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ym-slate">
           Options
         </span>
       </div>
@@ -65,7 +65,7 @@ const OptionsPicker = ({
         type="multiple"
         value={openItems}
         onValueChange={(values) => setOpenItems(values as string[])}
-        className="flex flex-col gap-y-3 pr-6"
+        className="flex flex-col gap-y-3"
       >
         {options.map((option) => {
           const values =
@@ -135,11 +135,10 @@ const OptionsPicker = ({
                         key={value.id}
                         onClick={() => toggleValue(value.id)}
                         className={clsx(
-                          "border-ui-border-base border text-small-regular h-10 rounded-rounded px-3 flex items-center transition-colors duration-150",
+                          "border text-xs h-9 px-3 flex items-center transition-colors duration-150",
                           {
-                            "border-ui-border-interactive text-ui-fg-base":
-                              isSelected,
-                            "text-ui-fg-muted hover:text-ui-fg-base":
+                            "border-ym-navy bg-ym-navy text-white": isSelected,
+                            "border-ym-border bg-white text-ym-muted hover:border-ym-navy hover:text-ym-fg":
                               !isSelected,
                           }
                         )}

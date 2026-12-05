@@ -9,6 +9,7 @@ import PaginatedProducts from "@modules/store/templates/paginated-products"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
 import { OptionValueIds } from "@lib/util/product-option-filters"
+import { ymStoreConfig } from "@lib/ym-config"
 
 export default function CategoryTemplate({
   category,
@@ -41,64 +42,86 @@ export default function CategoryTemplate({
 
   return (
     <div
-      className="flex flex-col small:flex-row small:items-start py-6 content-container"
+      className="py-10 small:py-14 content-container"
       data-testid="category-container"
     >
-      <RefinementList
-        sortBy={sort}
-        data-testid="sort-by-container"
-        hideOptionsPicker
-      />
-      <div className="w-full">
-        <div className="flex flex-row mb-8 text-2xl-semi gap-4">
+      <div className="mb-8 pb-6 border-b border-ym-border space-y-3">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ym-slate">
+          <span>{ymStoreConfig.brand.wordmark}</span>
+          <span>/</span>
+          <LocalizedClientLink
+            href="/store"
+            className="hover:text-ym-navy transition-colors"
+          >
+            Shop
+          </LocalizedClientLink>
           {parents &&
             parents.map((parent) => (
-              <span key={parent.id} className="text-ui-fg-subtle">
+              <span key={parent.id} className="inline-flex items-center gap-2">
+                <span>/</span>
                 <LocalizedClientLink
-                  className="mr-4 hover:text-black"
+                  className="hover:text-ym-navy transition-colors"
                   href={`/categories/${parent.handle}`}
                   data-testid="sort-by-link"
                 >
                   {parent.name}
                 </LocalizedClientLink>
-                /
               </span>
             ))}
-          <h1 data-testid="category-page-title">{category.name}</h1>
         </div>
-        {category.description && (
-          <div className="mb-8 text-base-regular">
-            <p>{category.description}</p>
-          </div>
-        )}
-        {category.category_children && (
-          <div className="mb-8 text-base-large">
-            <ul className="grid grid-cols-1 gap-2">
-              {category.category_children?.map((c) => (
-                <li key={c.id}>
-                  <InteractiveLink href={`/categories/${c.handle}`}>
-                    {c.name}
-                  </InteractiveLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <Suspense
-          fallback={
-            <SkeletonProductGrid
-              numberOfProducts={category.products?.length ?? 8}
-            />
-          }
+
+        <h1
+          className="text-3xl xsmall:text-4xl font-semibold tracking-[-0.02em] leading-[1.08] text-ym-fg"
+          data-testid="category-page-title"
         >
-          <PaginatedProducts
-            sortBy={sort}
-            page={pageNumber}
-            categoryId={category.id}
-            countryCode={countryCode}
-            optionValueIds={optionValueIds}
-          />
-        </Suspense>
+          {category.name}
+        </h1>
+
+        {category.description && (
+          <p className="text-sm text-ym-muted max-w-2xl leading-relaxed">
+            {category.description}
+          </p>
+        )}
+
+        {!!category.category_children?.length && (
+          <ul className="flex flex-wrap gap-2 pt-2">
+            {category.category_children.map((c) => (
+              <li
+                key={c.id}
+                className="border border-ym-border px-3.5 py-1.5 hover:border-ym-navy transition-colors"
+              >
+                <InteractiveLink href={`/categories/${c.handle}`}>
+                  {c.name}
+                </InteractiveLink>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="flex flex-col small:flex-row small:items-start gap-8 small:gap-10">
+        <RefinementList
+          sortBy={sort}
+          data-testid="sort-by-container"
+          hideOptionsPicker
+        />
+        <div className="w-full min-w-0">
+          <Suspense
+            fallback={
+              <SkeletonProductGrid
+                numberOfProducts={category.products?.length ?? 8}
+              />
+            }
+          >
+            <PaginatedProducts
+              sortBy={sort}
+              page={pageNumber}
+              categoryId={category.id}
+              countryCode={countryCode}
+              optionValueIds={optionValueIds}
+            />
+          </Suspense>
+        </div>
       </div>
     </div>
   )

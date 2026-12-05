@@ -20,11 +20,11 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
   }
 
   return (
-    <div className="flex flex-col gap-y-3">
-      <span className="txt-compact-small-plus text-ui-fg-subtle">
+    <div className="flex flex-col gap-y-3 border-t border-ym-border pt-4">
+      <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ym-slate">
         {title}
       </span>
-      <ul className="flex flex-col gap-y-2 pr-6">
+      <ul className="flex flex-col gap-y-2">
         {items.map((item) => (
           <li key={item.value}>
             <label className="flex cursor-pointer items-start gap-x-2">
@@ -32,18 +32,18 @@ const RefinementGroup = ({ attribute, title }: RefinementGroupProps) => {
                 type="checkbox"
                 checked={item.isRefined}
                 onChange={() => refine(item.value)}
-                className="mt-1 shrink-0 accent-ui-fg-interactive"
+                className="mt-1 shrink-0 accent-ym-navy"
                 data-testid={`refinement-${attribute}`}
               />
               <span
-                className={clsx("text-small-regular min-w-0 break-words", {
-                  "text-ui-fg-base": item.isRefined,
-                  "text-ui-fg-subtle": !item.isRefined,
+                className={clsx("text-xs min-w-0 break-words", {
+                  "font-semibold text-ym-navy": item.isRefined,
+                  "text-ym-muted hover:text-ym-fg": !item.isRefined,
                 })}
               >
                 {item.label}
               </span>
-              <span className="text-small-regular shrink-0 text-ui-fg-muted">
+              <span className="text-xs shrink-0 text-ym-muted">
                 ({item.count})
               </span>
             </label>

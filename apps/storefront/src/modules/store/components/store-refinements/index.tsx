@@ -31,7 +31,10 @@ const SortProducts = ({ currencyCode }: { currencyCode: string }) => {
 
 const StoreRefinements = ({ currencyCode }: { currencyCode: string }) => {
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:w-[250px] small:shrink-0 small:ml-[1.675rem]">
+    <aside
+      aria-label="Catalogue filters"
+      className="flex flex-col gap-8 py-2 small:w-[240px] small:shrink-0 border-b small:border-b-0 small:border-r border-ym-border pb-6 small:pb-0 small:pr-8"
+    >
       <SortProducts currencyCode={currencyCode} />
       <CurrentRefinements currencyCode={currencyCode} />
       <OptionRefinements />
@@ -39,7 +42,7 @@ const StoreRefinements = ({ currencyCode }: { currencyCode: string }) => {
       <OnSaleToggle currencyCode={currencyCode} />
       <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Category" />
       <RefinementGroup attribute={LABELS_ATTRIBUTE} title="Labels" />
-    </div>
+    </aside>
   )
 }
 

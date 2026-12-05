@@ -48,13 +48,13 @@ export default async function RelatedProducts({
 
   return (
     <div className="product-page-constraint">
-      <div className="flex flex-col items-center text-center mb-16">
-        <span className="text-base-regular text-gray-600 mb-6">
-          Related products
+      <div className="flex flex-col gap-y-2 mb-10 pb-4 border-b border-ym-border">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-ym-slate">
+          Curated Pairing
         </span>
-        <p className="text-2xl-regular text-ui-fg-base max-w-lg">
-          You might also want to check out these products.
-        </p>
+        <h2 className="text-2xl xsmall:text-3xl font-semibold tracking-tight text-ym-fg">
+          Related Pieces
+        </h2>
       </div>
 
       <ul className="grid grid-cols-2 small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8">

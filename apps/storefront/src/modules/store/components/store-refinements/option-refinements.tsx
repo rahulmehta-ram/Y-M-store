@@ -79,7 +79,7 @@ const OptionRefinements = () => {
             .filter((title) => !openTitles.includes(title))
         )
       }
-      className="flex flex-col gap-y-3 pr-6"
+      className="flex flex-col gap-y-3"
     >
       {groups.map((group) => {
         const isOpen = !closedGroups.includes(group.title)
@@ -91,21 +91,21 @@ const OptionRefinements = () => {
           <Accordion.Item
             key={group.title}
             value={group.title}
-            className="overflow-hidden"
+            className="overflow-hidden border-t border-ym-border pt-2"
           >
             <Accordion.Header>
-              <Accordion.Trigger className="flex w-full items-center justify-between py-3 text-left">
+              <Accordion.Trigger className="flex w-full items-center justify-between py-2 text-left">
                 <div className="flex items-center gap-2">
-                  <span className="txt-compact-small-plus text-ui-fg-base">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-ym-slate">
                     {group.title}
                   </span>
-                  <span className="txt-compact-small-plus text-ui-fg-muted">
+                  <span className="text-[11px] text-ym-muted">
                     ({selectedCount})
                   </span>
                 </div>
                 <span
                   className={clsx(
-                    "flex h-7 w-7 items-center justify-center text-ui-fg-muted transition-transform duration-150",
+                    "flex h-6 w-6 items-center justify-center text-ym-muted transition-transform duration-150",
                     { "rotate-180": isOpen }
                   )}
                 >
@@ -113,7 +113,7 @@ const OptionRefinements = () => {
                 </span>
               </Accordion.Trigger>
             </Accordion.Header>
-            <Accordion.Content className="pb-4 pt-1">
+            <Accordion.Content className="pb-3 pt-1">
               <div className="flex flex-wrap gap-2">
                 {group.values.map((value) => (
                   <button
@@ -121,18 +121,25 @@ const OptionRefinements = () => {
                     onClick={() => refine(value.value)}
                     aria-pressed={value.isRefined}
                     className={clsx(
-                      "border-ui-border-base border text-small-regular h-10 rounded-rounded px-3 flex items-center gap-x-1.5 transition-colors duration-150",
+                      "border text-xs h-9 px-3 flex items-center gap-x-1.5 transition-colors duration-150",
                       {
-                        "border-ui-border-interactive text-ui-fg-base":
+                        "border-ym-navy bg-ym-navy text-white":
                           value.isRefined,
-                        "text-ui-fg-muted hover:text-ui-fg-base":
+                        "border-ym-border bg-white text-ym-muted hover:border-ym-navy hover:text-ym-fg":
                           !value.isRefined,
                       }
                     )}
                     data-testid="option-refinement"
                   >
                     {value.label}
-                    <span className="text-ui-fg-muted">({value.count})</span>
+                    <span
+                      className={clsx({
+                        "text-white/75": value.isRefined,
+                        "text-ym-muted": !value.isRefined,
+                      })}
+                    >
+                      ({value.count})
+                    </span>
                   </button>
                 ))}
               </div>

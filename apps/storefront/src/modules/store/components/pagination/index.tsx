@@ -35,9 +35,14 @@ export function Pagination({
   ) => (
     <button
       key={p}
-      className={clx("txt-xlarge-plus text-ui-fg-muted", {
-        "text-ui-fg-base hover:text-ui-fg-subtle": isCurrent,
-      })}
+      className={clx(
+        "inline-flex h-9 min-w-9 px-2.5 items-center justify-center border text-xs font-semibold tracking-wide transition-colors",
+        {
+          "bg-ym-navy border-ym-navy text-white": isCurrent,
+          "border-ym-border bg-white text-ym-muted hover:border-ym-navy hover:text-ym-fg":
+            !isCurrent,
+        }
+      )}
       disabled={isCurrent}
       onClick={() => handlePageChange(p)}
     >
@@ -49,7 +54,7 @@ export function Pagination({
   const renderEllipsis = (key: string) => (
     <span
       key={key}
-      className="txt-xlarge-plus text-ui-fg-muted items-center cursor-default"
+      className="inline-flex h-9 px-1 items-center text-xs text-ym-muted cursor-default"
     >
       ...
     </span>
@@ -107,8 +112,8 @@ export function Pagination({
 
   // Render the component
   return (
-    <div className="flex justify-center w-full mt-12">
-      <div className="flex gap-3 items-end" data-testid={dataTestid}>{renderPageButtons()}</div>
+    <div className="flex justify-center w-full mt-12 pt-6 border-t border-ym-border">
+      <div className="flex gap-2 items-center" data-testid={dataTestid}>{renderPageButtons()}</div>
     </div>
   )
 }
