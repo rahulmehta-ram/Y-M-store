@@ -35,8 +35,8 @@ export const ymStoreConfig = {
   header: {
     primaryLinks: [
       { label: "Shop", href: "/store" },
-      { label: "Clothing", href: "/store" },
-      { label: "Jewellery", href: "/store" },
+      { label: "Clothing", href: "/categories/clothing" },
+      { label: "Jewellery", href: "/categories/jewellery" },
     ] satisfies YmNavLink[],
     utilityLinks: [
       { label: "Our Story", href: "/#editorial-story" },
@@ -60,7 +60,7 @@ export const ymStoreConfig = {
         subtitle:
           "Structured everyday staples, relaxed tailoring, and natural textures designed for effortless rotation.",
         ctaLabel: "Shop Clothing",
-        ctaHref: "/store",
+        ctaHref: "/categories/clothing",
         aspectLabel: "Editorial Portrait 4:5",
         imageSlotNote: "Clothing editorial campaign frame",
       },
@@ -71,7 +71,7 @@ export const ymStoreConfig = {
         subtitle:
           "Minimal forms and balanced proportions crafted to sit seamlessly alongside tailored wardrobe staples.",
         ctaLabel: "Shop Jewellery",
-        ctaHref: "/store",
+        ctaHref: "/categories/jewellery",
         aspectLabel: "Editorial Portrait 4:5",
         imageSlotNote: "Jewellery still-life campaign frame",
       },
@@ -133,8 +133,8 @@ export const ymStoreConfig = {
       {
         heading: "Clothing & Jewellery",
         links: [
-          { label: "Clothing Edit", href: "/store" },
-          { label: "Jewellery Edit", href: "/store" },
+          { label: "Clothing Edit", href: "/categories/clothing" },
+          { label: "Jewellery Edit", href: "/categories/jewellery" },
           { label: "Featured Arrivals", href: "/#featured-pieces" },
           { label: "Editorial Story", href: "/#editorial-story" },
         ],
