@@ -1,4 +1,4 @@
-import { retrieveCart } from "@lib/data/cart"
+import { syncCartRegion } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import { ymStoreConfig } from "@lib/ym-config"
 import PaymentWrapper from "@modules/checkout/components/payment-wrapper"
@@ -11,8 +11,11 @@ export const metadata: Metadata = {
   title: "Checkout",
 }
 
-export default async function Checkout() {
-  const cart = await retrieveCart()
+export default async function Checkout(props: {
+  params: Promise<{ countryCode: string }>
+}) {
+  const { countryCode } = await props.params
+  const cart = await syncCartRegion(countryCode)
 
   if (!cart) {
     return notFound()

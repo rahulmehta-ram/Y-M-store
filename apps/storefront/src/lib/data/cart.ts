@@ -21,10 +21,16 @@ import { getLocale } from "./locale-actions"
  * @param cartId - optional - The ID of the cart to retrieve.
  * @returns The cart object if found, or null if not found.
  */
-export async function retrieveCart(cartId?: string, fields?: string) {
+const DEFAULT_CART_FIELDS =
+  "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name"
+
+export async function retrieveCart(
+  cartId?: string,
+  fields?: string,
+  noCache = false
+) {
   const id = cartId || (await getCartId())
-  fields ??=
-    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name"
+  fields ??= DEFAULT_CART_FIELDS
 
   if (!id) {
     return null
@@ -34,9 +40,11 @@ export async function retrieveCart(cartId?: string, fields?: string) {
     ...(await getAuthHeaders()),
   }
 
-  const next = {
-    ...(await getCacheOptions("carts")),
-  }
+  const next = noCache
+    ? undefined
+    : {
+        ...(await getCacheOptions("carts")),
+      }
 
   return await sdk.client
     .fetch<HttpTypes.StoreCartResponse>(`/store/carts/${id}`, {
@@ -45,11 +53,92 @@ export async function retrieveCart(cartId?: string, fields?: string) {
         fields,
       },
       headers,
-      next,
-      cache: "force-cache",
+      ...(next ? { next } : {}),
+      cache: noCache ? "no-store" : "force-cache",
     })
     .then(({ cart }: { cart: HttpTypes.StoreCart }) => cart)
     .catch(() => null)
+}
+
+/**
+ * Ensures an existing cart cookie matches the active URL's region/currency
+ * (e.g. syncing an older EUR cart to INR when visiting /in/cart or /in/checkout).
+ * Safe to invoke during Server Component render because it does not call revalidateTag.
+ */
+export async function syncCartRegion(countryCode: string) {
+  const [cart, region] = await Promise.all([
+    retrieveCart(undefined, undefined, true),
+    getRegion(countryCode),
+  ])
+
+  if (!cart || !region || cart.region_id === region.id) {
+    return cart
+  }
+
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  const validCountries = new Set(
+    (region.countries ?? [])
+      .map((c) => c?.iso_2?.toLowerCase())
+      .filter((code): code is string => Boolean(code))
+  )
+  const fallbackCountry =
+    (validCountries.has(countryCode.toLowerCase())
+      ? countryCode.toLowerCase()
+      : region.countries?.[0]?.iso_2?.toLowerCase()) || undefined
+
+  const updatePayload: HttpTypes.StoreUpdateCart = {
+    region_id: region.id,
+  }
+
+  if (
+    cart.shipping_address?.country_code &&
+    !validCountries.has(cart.shipping_address.country_code.toLowerCase()) &&
+    fallbackCountry
+  ) {
+    updatePayload.shipping_address = {
+      first_name: cart.shipping_address.first_name ?? undefined,
+      last_name: cart.shipping_address.last_name ?? undefined,
+      address_1: cart.shipping_address.address_1 ?? undefined,
+      address_2: cart.shipping_address.address_2 ?? undefined,
+      company: cart.shipping_address.company ?? undefined,
+      postal_code: cart.shipping_address.postal_code ?? undefined,
+      city: cart.shipping_address.city ?? undefined,
+      province: cart.shipping_address.province ?? undefined,
+      phone: cart.shipping_address.phone ?? undefined,
+      country_code: fallbackCountry,
+    }
+  }
+
+  if (
+    cart.billing_address?.country_code &&
+    !validCountries.has(cart.billing_address.country_code.toLowerCase()) &&
+    fallbackCountry
+  ) {
+    updatePayload.billing_address = {
+      first_name: cart.billing_address.first_name ?? undefined,
+      last_name: cart.billing_address.last_name ?? undefined,
+      address_1: cart.billing_address.address_1 ?? undefined,
+      address_2: cart.billing_address.address_2 ?? undefined,
+      company: cart.billing_address.company ?? undefined,
+      postal_code: cart.billing_address.postal_code ?? undefined,
+      city: cart.billing_address.city ?? undefined,
+      province: cart.billing_address.province ?? undefined,
+      phone: cart.billing_address.phone ?? undefined,
+      country_code: fallbackCountry,
+    }
+  }
+
+  const { cart: updatedCart } = await sdk.store.cart.update(
+    cart.id,
+    updatePayload,
+    { fields: DEFAULT_CART_FIELDS },
+    headers
+  )
+
+  return updatedCart
 }
 
 export async function getOrSetCart(countryCode: string) {
@@ -359,7 +448,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
     if (!formData) {
       throw new Error("No form data found when setting addresses")
     }
-    const cartId = getCartId()
+    const cartId = await getCartId()
     if (!cartId) {
       throw new Error("No existing cart found when setting addresses")
     }

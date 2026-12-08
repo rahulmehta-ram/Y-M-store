@@ -1,4 +1,4 @@
-import { retrieveCart } from "@lib/data/cart"
+import { syncCartRegion } from "@lib/data/cart"
 import { retrieveCustomer } from "@lib/data/customer"
 import CartTemplate from "@modules/cart/templates"
 import { Metadata } from "next"
@@ -9,8 +9,12 @@ export const metadata: Metadata = {
   description: "View your cart",
 }
 
-export default async function Cart() {
-  const cart = await retrieveCart().catch((error) => {
+export default async function Cart(props: {
+  params: Promise<{ countryCode: string }>
+}) {
+  const { countryCode } = await props.params
+
+  const cart = await syncCartRegion(countryCode).catch((error) => {
     console.error(error)
     return notFound()
   })

@@ -18,6 +18,21 @@ const ShippingAddress = ({
   checked: boolean
   onChange: () => void
 }) => {
+  const countriesInRegion = useMemo(
+    () =>
+      cart?.region?.countries
+        ?.map((c) => c.iso_2)
+        .filter((c): c is string => Boolean(c)),
+    [cart?.region]
+  )
+
+  const resolveRegionCountryCode = (code?: string | null) => {
+    if (code && countriesInRegion?.includes(code)) {
+      return code
+    }
+    return countriesInRegion?.length === 1 ? countriesInRegion[0] : ""
+  }
+
   const [formData, setFormData] = useState<Record<string, string>>({
     "shipping_address.first_name": cart?.shipping_address?.first_name || "",
     "shipping_address.last_name": cart?.shipping_address?.last_name || "",
@@ -25,16 +40,13 @@ const ShippingAddress = ({
     "shipping_address.company": cart?.shipping_address?.company || "",
     "shipping_address.postal_code": cart?.shipping_address?.postal_code || "",
     "shipping_address.city": cart?.shipping_address?.city || "",
-    "shipping_address.country_code": cart?.shipping_address?.country_code || "",
+    "shipping_address.country_code": resolveRegionCountryCode(
+      cart?.shipping_address?.country_code
+    ),
     "shipping_address.province": cart?.shipping_address?.province || "",
     "shipping_address.phone": cart?.shipping_address?.phone || "",
     email: cart?.email || "",
   })
-
-  const countriesInRegion = useMemo(
-    () => cart?.region?.countries?.map((c) => c.iso_2),
-    [cart?.region]
-  )
 
   // check if customer has saved addresses that are in the current region
   const addressesInRegion = useMemo(
@@ -58,7 +70,9 @@ const ShippingAddress = ({
         "shipping_address.company": address?.company || "",
         "shipping_address.postal_code": address?.postal_code || "",
         "shipping_address.city": address?.city || "",
-        "shipping_address.country_code": address?.country_code || "",
+        "shipping_address.country_code": resolveRegionCountryCode(
+          address?.country_code
+        ),
         "shipping_address.province": address?.province || "",
         "shipping_address.phone": address?.phone || "",
       }))

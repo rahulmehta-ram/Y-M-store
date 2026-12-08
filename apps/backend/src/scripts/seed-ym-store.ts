@@ -715,19 +715,19 @@ export default async function seedYmStore({ container }: ExecArgs) {
     await createShippingOptionsWorkflow(container).run({
       input: [
         {
-          name: "Standard Shipping (India)",
+          name: "Free Standard Delivery",
           price_type: "flat",
           provider_id: "manual_manual",
           service_zone_id: indiaZone.id,
           shipping_profile_id: shippingProfile.id,
           type: {
             label: "Standard India",
-            description: "Delivered across India in 2–4 business days.",
+            description: "Complimentary delivery across India in 2–4 business days.",
             code: "standard-in",
           },
           prices: [
-            { currency_code: "inr", amount: 150 },
-            { region_id: indiaRegion.id, amount: 150 },
+            { currency_code: "inr", amount: 0 },
+            { region_id: indiaRegion.id, amount: 0 },
           ],
           rules: [
             { attribute: "enabled_in_store", value: "true", operator: "eq" },
@@ -750,7 +750,7 @@ export default async function seedYmStore({ container }: ExecArgs) {
             { region_id: indiaRegion.id, amount: 350 },
           ],
           rules: [
-            { attribute: "enabled_in_store", value: "true", operator: "eq" },
+            { attribute: "enabled_in_store", value: "false", operator: "eq" },
             { attribute: "is_return", value: "false", operator: "eq" },
           ],
         },

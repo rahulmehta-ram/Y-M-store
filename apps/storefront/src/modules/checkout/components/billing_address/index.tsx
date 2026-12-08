@@ -4,6 +4,18 @@ import React, { useState } from "react"
 import CountrySelect from "../country-select"
 
 const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
+  const countriesInRegion =
+    cart?.region?.countries
+      ?.map((c) => c.iso_2)
+      .filter((c): c is string => Boolean(c)) ?? []
+  const existingCountry = cart?.billing_address?.country_code
+  const defaultCountryCode =
+    existingCountry && countriesInRegion.includes(existingCountry)
+      ? existingCountry
+      : countriesInRegion.length === 1
+        ? countriesInRegion[0]
+        : ""
+
   const [formData, setFormData] = useState<Record<string, string>>({
     "billing_address.first_name": cart?.billing_address?.first_name || "",
     "billing_address.last_name": cart?.billing_address?.last_name || "",
@@ -11,7 +23,7 @@ const BillingAddress = ({ cart }: { cart: HttpTypes.StoreCart | null }) => {
     "billing_address.company": cart?.billing_address?.company || "",
     "billing_address.postal_code": cart?.billing_address?.postal_code || "",
     "billing_address.city": cart?.billing_address?.city || "",
-    "billing_address.country_code": cart?.billing_address?.country_code || "",
+    "billing_address.country_code": defaultCountryCode,
     "billing_address.province": cart?.billing_address?.province || "",
     "billing_address.phone": cart?.billing_address?.phone || "",
   })
