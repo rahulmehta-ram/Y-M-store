@@ -126,6 +126,32 @@ function verifyHmacHex(
   return crypto.timingSafeEqual(expectedBuf, providedBuf)
 }
 
+function toMedusaRazorpayError(err: unknown, action: string): MedusaError {
+  if (err instanceof MedusaError) {
+    return err
+  }
+
+  const raw = err as {
+    statusCode?: number
+    message?: string
+    error?: { code?: string; description?: string }
+  }
+
+  const detail =
+    raw?.error?.description ||
+    raw?.message ||
+    "Unexpected response from Razorpay API."
+
+  const type =
+    raw?.statusCode === 401
+      ? MedusaError.Types.UNAUTHORIZED
+      : raw?.statusCode && raw.statusCode >= 400 && raw.statusCode < 500
+        ? MedusaError.Types.INVALID_DATA
+        : MedusaError.Types.UNEXPECTED_STATE
+
+  return new MedusaError(type, `Razorpay ${action} failed: ${detail}`)
+}
+
 /**
  * Medusa v2 Payment Provider for Razorpay (UPI, Cards, NetBanking, Wallets).
  * Registers as `pp_razorpay_razorpay`.
@@ -172,6 +198,19 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     return this.client_
   }
 
+  protected async callRazorpay<T>(
+    action: string,
+    fn: () => Promise<T>
+  ): Promise<T> {
+    try {
+      return await fn()
+    } catch (err) {
+      const medusaErr = toMedusaRazorpayError(err, action)
+      this.logger_.error(medusaErr.message)
+      throw medusaErr
+    }
+  }
+
   async initiatePayment({
     amount,
     currency_code,
@@ -183,13 +222,15 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     const sessionId =
       typeof data?.session_id === "string" ? data.session_id : undefined
 
-    const order = await client.orders.create({
-      amount: amountSubunits,
-      currency,
-      receipt: (sessionId ?? `ym_${Date.now()}`).slice(0, 40),
-      payment_capture: this.options_.autoCapture ?? true,
-      notes: sessionId ? { session_id: sessionId } : undefined,
-    })
+    const order = await this.callRazorpay("order creation", () =>
+      client.orders.create({
+        amount: amountSubunits,
+        currency,
+        receipt: (sessionId ?? `ym_${Date.now()}`).slice(0, 40),
+        payment_capture: this.options_.autoCapture ?? true,
+        notes: sessionId ? { session_id: sessionId } : undefined,
+      })
+    )
 
     return {
       id: order.id,
@@ -228,13 +269,15 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     const sessionId =
       typeof data?.session_id === "string" ? data.session_id : undefined
 
-    const order = await client.orders.create({
-      amount: amountSubunits,
-      currency,
-      receipt: (sessionId ?? `ym_${Date.now()}`).slice(0, 40),
-      payment_capture: this.options_.autoCapture ?? true,
-      notes: sessionId ? { session_id: sessionId } : undefined,
-    })
+    const order = await this.callRazorpay("order update", () =>
+      client.orders.create({
+        amount: amountSubunits,
+        currency,
+        receipt: (sessionId ?? `ym_${Date.now()}`).slice(0, 40),
+        payment_capture: this.options_.autoCapture ?? true,
+        notes: sessionId ? { session_id: sessionId } : undefined,
+      })
+    )
 
     return {
       status: PaymentSessionStatus.PENDING,
@@ -289,7 +332,9 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
         )
       }
 
-      const payment = await client.payments.fetch(paymentId)
+      const payment = await this.callRazorpay("payment verification", () =>
+        client.payments.fetch(paymentId)
+      )
       if (payment.order_id !== orderId) {
         throw new MedusaError(
           MedusaError.Types.UNAUTHORIZED,
@@ -318,7 +363,9 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     }
 
     // Fallback check against Razorpay Orders API (e.g. webhook-driven completion)
-    const orderPayments = await client.orders.fetchPayments(orderId)
+    const orderPayments = await this.callRazorpay("order payment lookup", () =>
+      client.orders.fetchPayments(orderId)
+    )
     const settled = orderPayments.items?.find(
       (item) => item.status === "captured" || item.status === "authorized"
     )
@@ -361,7 +408,9 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
       )
     }
 
-    const existing = await client.payments.fetch(paymentId)
+    const existing = await this.callRazorpay("payment fetch", () =>
+      client.payments.fetch(paymentId)
+    )
     if (existing.status === "captured") {
       return {
         data: {
@@ -371,10 +420,12 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
       }
     }
 
-    const captured = await client.payments.capture(
-      paymentId,
-      Number(existing.amount),
-      existing.currency
+    const captured = await this.callRazorpay("payment capture", () =>
+      client.payments.capture(
+        paymentId,
+        Number(existing.amount),
+        existing.currency
+      )
     )
 
     return {
@@ -401,9 +452,11 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     }
 
     const currency = String(data?.currency ?? "INR").toUpperCase()
-    const refund = await client.payments.refund(paymentId, {
-      amount: toSmallestUnit(amount, currency),
-    })
+    const refund = await this.callRazorpay("payment refund", () =>
+      client.payments.refund(paymentId, {
+        amount: toSmallestUnit(amount, currency),
+      })
+    )
 
     return {
       data: {
@@ -441,12 +494,16 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     const orderId = typeof data?.id === "string" ? data.id : undefined
 
     if (paymentId) {
-      const payment = await client.payments.fetch(paymentId)
+      const payment = await this.callRazorpay("payment retrieval", () =>
+        client.payments.fetch(paymentId)
+      )
       return { data: payment as unknown as Record<string, unknown> }
     }
 
     if (orderId) {
-      const order = await client.orders.fetch(orderId)
+      const order = await this.callRazorpay("order retrieval", () =>
+        client.orders.fetch(orderId)
+      )
       return { data: order as unknown as Record<string, unknown> }
     }
 
@@ -462,7 +519,9 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     const orderId = typeof data?.id === "string" ? data.id : undefined
 
     if (paymentId) {
-      const payment = await client.payments.fetch(paymentId)
+      const payment = await this.callRazorpay("payment status fetch", () =>
+        client.payments.fetch(paymentId)
+      )
       if (payment.status === "captured") {
         return { status: PaymentSessionStatus.CAPTURED, data }
       }
@@ -476,7 +535,9 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     }
 
     if (orderId) {
-      const order = await client.orders.fetch(orderId)
+      const order = await this.callRazorpay("order status fetch", () =>
+        client.orders.fetch(orderId)
+      )
       if (order.status === "paid") {
         return { status: PaymentSessionStatus.CAPTURED, data }
       }

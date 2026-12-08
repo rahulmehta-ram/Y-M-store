@@ -46,8 +46,15 @@ yarn-error.log*
 # Local env files (keep example/template placeholders only)
 **/.env
 **/.env.*
+**/.env.local
 !**/.env.template
 !**/.env.example
+
+# Local media uploads & test artifacts
+apps/backend/static/
+apps/backend/uploads/
+playwright-report/
+test-results/
 
 # IDE & Editors
 .vscode

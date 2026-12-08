@@ -1,7 +1,7 @@
 {
   "name": "@dtc/backend",
   "version": "0.0.1",
-  "description": "A starter for Medusa projects.",
+  "description": "Medusa v2 commerce backend and Admin dashboard for Y&M Store with India/INR, International/USD, Europe/EUR regions and Razorpay payment integration.",
   "author": "Medusa (https://medusajs.com)",
   "license": "MIT",
   "keywords": [

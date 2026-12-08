@@ -1,5 +1,6 @@
 {
   "name": "ym-store",
+  "description": "Full-stack headless e-commerce web application for Y&M Store (Clothing & Jewellery), powered by Medusa v2, Next.js 16, multi-region INR/USD/EUR pricing, and Razorpay checkout.",
   "private": true,
   "packageManager": "npm@11.6.2",
   "engines": {
