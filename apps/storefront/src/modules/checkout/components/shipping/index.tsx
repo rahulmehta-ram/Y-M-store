@@ -3,13 +3,14 @@ import { Radio, RadioGroup } from "@headlessui/react"
 import { setShippingMethod } from "@lib/data/cart"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
 import { convertToLocale } from "@lib/util/money"
+import { resolveCheckoutStep } from "@lib/util/checkout-step"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import ErrorMessage from "@modules/checkout/components/error-message"
 import MedusaRadio from "@modules/common/components/radio"
 import { Button, clx, Heading, Text } from "@modules/common/components/ui"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 const PICKUP_OPTION_ON = "__PICKUP_ON"
 const PICKUP_OPTION_OFF = "__PICKUP_OFF"
@@ -17,6 +18,7 @@ const PICKUP_OPTION_OFF = "__PICKUP_OFF"
 type ShippingProps = {
   cart: HttpTypes.StoreCart
   availableShippingMethods: HttpTypes.StoreCartShippingOption[] | null
+  initialStep?: string
 }
 
 function formatAddress(address: HttpTypes.StoreCartAddress) {
@@ -48,6 +50,7 @@ function formatAddress(address: HttpTypes.StoreCartAddress) {
 const Shipping: React.FC<ShippingProps> = ({
   cart,
   availableShippingMethods,
+  initialStep,
 }) => {
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingPrices, setIsLoadingPrices] = useState(true)
@@ -58,15 +61,28 @@ const Shipping: React.FC<ShippingProps> = ({
     Record<string, number>
   >({})
   const [error, setError] = useState<string | null>(null)
-  const [shippingMethodId, setShippingMethodId] = useState<string | null>(
+  const persistedMethodId =
     cart.shipping_methods?.at(-1)?.shipping_option_id || null
+  const [shippingMethodId, setShippingMethodId] = useState<string | null>(
+    persistedMethodId
   )
 
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
 
-  const isOpen = searchParams.get("step") === "delivery"
+  const isOpen =
+    resolveCheckoutStep(cart, searchParams.get("step") ?? initialStep) ===
+    "delivery"
+
+  const createQueryString = useCallback(
+    (name: string, value: string) => {
+      const params = new URLSearchParams(searchParams)
+      params.set(name, value)
+      return params.toString()
+    },
+    [searchParams]
+  )
 
   const _shippingMethods = availableShippingMethods?.filter(
     (sm) => (sm as unknown as { service_zone?: { fulfillment_set?: { type?: string; location?: { address: HttpTypes.StoreCartAddress } } } }).service_zone?.fulfillment_set?.type !== "pickup"
@@ -100,20 +116,32 @@ const Shipping: React.FC<ShippingProps> = ({
           setCalculatedPricesMap(pricesMap)
           setIsLoadingPrices(false)
         })
+      } else {
+        setIsLoadingPrices(false)
       }
+    } else {
+      setIsLoadingPrices(false)
     }
 
-    if (_pickupMethods?.find((m) => m.id === shippingMethodId)) {
+    if (persistedMethodId) {
+      setShippingMethodId(persistedMethodId)
+    }
+
+    if (_pickupMethods?.find((m) => m.id === persistedMethodId)) {
       setShowPickupOptions(PICKUP_OPTION_ON)
     }
-  }, [availableShippingMethods])
+  }, [availableShippingMethods, persistedMethodId])
 
   const handleEdit = () => {
-    router.push(pathname + "?step=delivery", { scroll: false })
+    router.push(pathname + "?" + createQueryString("step", "delivery"), {
+      scroll: false,
+    })
   }
 
   const handleSubmit = () => {
-    router.push(pathname + "?step=payment", { scroll: false })
+    router.push(pathname + "?" + createQueryString("step", "payment"), {
+      scroll: false,
+    })
   }
 
   const handleSetShippingMethod = async (
@@ -239,6 +267,16 @@ const Shipping: React.FC<ShippingProps> = ({
                     </Radio>
                   </RadioGroup>
                 )}
+                {!_shippingMethods?.length && !hasPickupOptions ? (
+                  <div
+                    className="border border-ym-border bg-ym-surface/30 p-4 text-xs text-ym-muted"
+                    data-testid="no-delivery-options-fallback"
+                  >
+                    No delivery options are currently available for your region.
+                    Please verify your shipping address or contact Client
+                    Concierge.
+                  </div>
+                ) : null}
                 <RadioGroup
                   value={shippingMethodId}
                   onChange={(v) => {
@@ -316,7 +354,17 @@ const Shipping: React.FC<ShippingProps> = ({
               </div>
               <div data-testid="delivery-options-container">
                 <div className="pb-6">
-                  <RadioGroup
+                  {!_shippingMethods?.length && !hasPickupOptions ? (
+                  <div
+                    className="border border-ym-border bg-ym-surface/30 p-4 text-xs text-ym-muted"
+                    data-testid="no-delivery-options-fallback"
+                  >
+                    No delivery options are currently available for your region.
+                    Please verify your shipping address or contact Client
+                    Concierge.
+                  </div>
+                ) : null}
+                <RadioGroup
                     value={shippingMethodId}
                     onChange={(v) => {
                       if (v) {

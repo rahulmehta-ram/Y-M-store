@@ -142,6 +142,7 @@ export const ymStoreConfig = {
       {
         heading: "Customer Care",
         links: [
+          { label: "Track Order", href: "/track-order" },
           { label: "Customer Support", href: "/contact" },
           { label: "Shipping & Delivery", href: "/shipping" },
           { label: "Returns & Exchanges", href: "/returns" },

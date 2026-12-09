@@ -23,6 +23,11 @@ import {
 } from "@medusajs/medusa/core-flows"
 
 const PAYMENT_PROVIDERS = ["pp_razorpay_razorpay", "pp_system_default"]
+const INDIA_PAYMENT_PROVIDERS = [
+  "pp_razorpay_razorpay",
+  "pp_razorpay_partial_cod",
+  "pp_system_default",
+]
 
 const INDIA_COUNTRIES = ["in"]
 const INTERNATIONAL_COUNTRIES = ["us", "ca", "ae", "sg", "au"]
@@ -512,7 +517,7 @@ export default async function seedYmStore({ container }: ExecArgs) {
             name: "India",
             currency_code: "inr",
             countries: INDIA_COUNTRIES,
-            payment_providers: PAYMENT_PROVIDERS,
+            payment_providers: INDIA_PAYMENT_PROVIDERS,
             metadata: {
               return_window_days: 14,
               free_returns: true,
@@ -533,7 +538,7 @@ export default async function seedYmStore({ container }: ExecArgs) {
       input: {
         selector: { id: indiaRegion.id },
         update: {
-          payment_providers: PAYMENT_PROVIDERS,
+          payment_providers: INDIA_PAYMENT_PROVIDERS,
         },
       },
     })

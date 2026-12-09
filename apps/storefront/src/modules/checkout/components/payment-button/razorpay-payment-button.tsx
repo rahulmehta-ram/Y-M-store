@@ -1,7 +1,11 @@
 "use client"
 
-import { isRazorpay } from "@lib/constants"
+import {
+  getPartialCodDetailsFromData,
+  isRazorpay,
+} from "@lib/constants"
 import { verifyAndCompleteRazorpayPayment } from "@lib/data/razorpay"
+import { convertToLocale } from "@lib/util/money"
 import { ymStoreConfig } from "@lib/ym-config"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -119,6 +123,12 @@ const RazorpayPaymentButton: React.FC<RazorpayPaymentButtonProps> = ({
       ? session.data.key_id
       : undefined)
 
+  const partialCodDetails = getPartialCodDetailsFromData(
+    session?.provider_id,
+    session?.data as Record<string, unknown> | undefined,
+    cart.total ?? 0
+  )
+
   const missingConfiguration = !keyId || !orderId || !amountSubunits
 
   const handlePayment = async () => {
@@ -153,7 +163,9 @@ const RazorpayPaymentButton: React.FC<RazorpayPaymentButtonProps> = ({
       amount: amountSubunits,
       currency,
       name: ymStoreConfig.brand.name,
-      description: `Order for ${cart.items?.length ?? 0} item(s)`,
+      description: partialCodDetails
+        ? `10% Partial COD advance for ${cart.items?.length ?? 0} item(s)`
+        : `Order for ${cart.items?.length ?? 0} item(s)`,
       order_id: orderId,
       prefill: {
         name: fullName || undefined,
@@ -205,6 +217,35 @@ const RazorpayPaymentButton: React.FC<RazorpayPaymentButtonProps> = ({
 
   return (
     <div className="space-y-3">
+      {partialCodDetails && (
+        <div
+          className="border border-ym-border bg-ym-surface/25 p-4 text-xs space-y-1.5"
+          data-testid="partial-cod-review-breakdown"
+        >
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-ym-navy">
+            Partial COD Split (10% Advance + 90% COD)
+          </p>
+          <div className="flex items-center justify-between text-ym-fg">
+            <span>Pay Now Today (10% Razorpay Advance)</span>
+            <span className="font-semibold text-ym-navy">
+              {convertToLocale({
+                amount: partialCodDetails.depositAmount,
+                currency_code: cart.currency_code,
+              })}
+            </span>
+          </div>
+          <div className="flex items-center justify-between text-ym-muted">
+            <span>Pay on Delivery (90% COD Balance)</span>
+            <span className="font-semibold text-ym-fg">
+              {convertToLocale({
+                amount: partialCodDetails.codBalanceDue,
+                currency_code: cart.currency_code,
+              })}
+            </span>
+          </div>
+        </div>
+      )}
+
       <Button
         disabled={notReady || missingConfiguration}
         isLoading={submitting}
@@ -213,7 +254,16 @@ const RazorpayPaymentButton: React.FC<RazorpayPaymentButtonProps> = ({
         className="w-full small:w-auto h-12 px-8 rounded-none bg-ym-navy hover:bg-ym-slate text-white text-xs font-semibold uppercase tracking-[0.18em] border-0 shadow-none"
         data-testid={dataTestId}
       >
-        {errorMessage ? "Retry Razorpay payment" : "Pay with Razorpay"}
+        {partialCodDetails
+          ? errorMessage
+            ? "Retry 10% Advance Payment"
+            : `Pay ${convertToLocale({
+                amount: partialCodDetails.depositAmount,
+                currency_code: cart.currency_code,
+              })} (10% Advance)`
+          : errorMessage
+          ? "Retry Razorpay payment"
+          : "Pay with Razorpay"}
       </Button>
 
       <ErrorMessage

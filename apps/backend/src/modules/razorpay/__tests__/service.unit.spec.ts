@@ -168,4 +168,91 @@ describe("RazorpayProviderService", () => {
     expect(result.data?.session_id).toBe("payses_wh_1")
     expect(Number(result.data?.amount)).toBe(3690)
   })
+
+  it("calculates 10% Razorpay deposit and 90% COD balance for Partial COD", async () => {
+    const partialCodService = new RazorpayProviderService(
+      { logger: createLogger() as never },
+      {
+        keyId: "rzp_test_dummy",
+        keySecret,
+        webhookSecret,
+        autoCapture: true,
+        partialCodPercentage: 10,
+      }
+    )
+
+    const client = (
+      partialCodService as unknown as {
+        client_: { orders: { create: jest.Mock }; payments: { fetch: jest.Mock } }
+      }
+    ).client_
+    client.orders.create = jest.fn().mockResolvedValue({
+      id: "order_pcod_123",
+      amount: 36900,
+      currency: "INR",
+      status: "created",
+    })
+
+    const initiated = await partialCodService.initiatePayment({
+      amount: 3690,
+      currency_code: "inr",
+      data: { session_id: "payses_pcod_1" },
+    } as never)
+
+    expect(client.orders.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amount: 36900,
+        currency: "INR",
+      })
+    )
+    expect(initiated.data).toMatchObject({
+      id: "order_pcod_123",
+      amount: 36900,
+      currency: "INR",
+      payment_mode: "partial_cod",
+      deposit_percentage: 10,
+      total_order_amount: 3690,
+      deposit_amount: 369,
+      cod_balance_due: 3321,
+    })
+
+    await expect(
+      partialCodService.initiatePayment({
+        amount: 48,
+        currency_code: "usd",
+        data: { session_id: "payses_pcod_usd" },
+      } as never)
+    ).rejects.toMatchObject({
+      type: MedusaError.Types.INVALID_DATA,
+    })
+
+    const sig = crypto
+      .createHmac("sha256", keySecret)
+      .update("order_pcod_123|pay_pcod_456")
+      .digest("hex")
+    client.payments.fetch = jest.fn().mockResolvedValue({
+      id: "pay_pcod_456",
+      order_id: "order_pcod_123",
+      status: "captured",
+      method: "upi",
+    })
+
+    const auth = await partialCodService.authorizePayment({
+      data: {
+        ...(initiated.data ?? {}),
+        client: {
+          razorpay_order_id: "order_pcod_123",
+          razorpay_payment_id: "pay_pcod_456",
+          razorpay_signature: sig,
+        },
+      },
+    } as never)
+
+    expect(auth.status).toBe(PaymentSessionStatus.CAPTURED)
+    expect(auth.data).toMatchObject({
+      payment_mode: "partial_cod",
+      deposit_amount: 369,
+      cod_balance_due: 3321,
+    })
+  })
 })

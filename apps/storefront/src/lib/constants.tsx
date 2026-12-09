@@ -29,6 +29,10 @@ export const paymentInfoMap: Record<
     title: "Razorpay (UPI, Cards, NetBanking)",
     icon: <CreditCard />,
   },
+  pp_razorpay_partial_cod: {
+    title: "Partial COD (10% Advance via Razorpay)",
+    icon: <CreditCard />,
+  },
   pp_system_default: {
     title: "Manual Payment",
     icon: <CreditCard />,
@@ -106,8 +110,67 @@ export const isPaypal = (providerId?: string) => {
 export const isRazorpay = (providerId?: string) => {
   return providerId?.startsWith("pp_razorpay")
 }
+export const isPartialCod = (providerId?: string) => {
+  return providerId === "pp_razorpay_partial_cod"
+}
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
+}
+
+export const PARTIAL_COD_DEPOSIT_PERCENTAGE = 10
+
+export const computePartialCodBreakdown = (totalAmount: number) => {
+  const safeTotal = Math.max(0, Number(totalAmount) || 0)
+  const depositAmount = Math.ceil(
+    (safeTotal * PARTIAL_COD_DEPOSIT_PERCENTAGE) / 100
+  )
+  const codBalanceDue = Math.max(0, safeTotal - depositAmount)
+
+  return {
+    totalAmount: safeTotal,
+    depositAmount,
+    codBalanceDue,
+    depositPercentage: PARTIAL_COD_DEPOSIT_PERCENTAGE,
+  }
+}
+
+export const getPartialCodDetailsFromData = (
+  providerId?: string,
+  data?: Record<string, unknown> | null,
+  fallbackTotalAmount?: number
+) => {
+  const isPartial =
+    isPartialCod(providerId) || data?.payment_mode === "partial_cod"
+
+  if (!isPartial) {
+    return null
+  }
+
+  const totalFromData =
+    typeof data?.total_order_amount === "number"
+      ? data.total_order_amount
+      : fallbackTotalAmount ?? 0
+  const fallback = computePartialCodBreakdown(totalFromData)
+
+  const depositAmount =
+    typeof data?.deposit_amount === "number"
+      ? data.deposit_amount
+      : fallback.depositAmount
+  const codBalanceDue =
+    typeof data?.cod_balance_due === "number"
+      ? data.cod_balance_due
+      : Math.max(0, totalFromData - depositAmount)
+  const depositPercentage =
+    typeof data?.deposit_percentage === "number"
+      ? data.deposit_percentage
+      : PARTIAL_COD_DEPOSIT_PERCENTAGE
+
+  return {
+    totalAmount: totalFromData,
+    depositAmount,
+    codBalanceDue,
+    depositPercentage,
+  }
 }
 
 // Add currencies that don't need to be divided by 100

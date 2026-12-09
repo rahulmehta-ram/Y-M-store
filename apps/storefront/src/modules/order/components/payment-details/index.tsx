@@ -1,6 +1,10 @@
 import { Container, Heading, Text } from "@modules/common/components/ui"
 
-import { getPaymentInfo, isStripeLike } from "@lib/constants"
+import {
+  getPartialCodDetailsFromData,
+  getPaymentInfo,
+  isStripeLike,
+} from "@lib/constants"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -10,6 +14,13 @@ type PaymentDetailsProps = {
 
 const PaymentDetails = ({ order }: PaymentDetailsProps) => {
   const payment = order.payment_collections?.[0].payments?.[0]
+  const partialCod = payment
+    ? getPartialCodDetailsFromData(
+        payment.provider_id,
+        payment.data as Record<string, unknown> | undefined,
+        order.total
+      )
+    : null
 
   return (
     <div className="border-t border-ym-border pt-6">
@@ -42,6 +53,14 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                 <Text data-testid="payment-amount">
                   {isStripeLike(payment.provider_id) && payment.data?.card_last4
                     ? `**** **** **** ${payment.data.card_last4}`
+                    : partialCod
+                    ? `${convertToLocale({
+                        amount: partialCod.depositAmount,
+                        currency_code: order.currency_code,
+                      })} paid online (10% advance) • ${convertToLocale({
+                        amount: partialCod.codBalanceDue,
+                        currency_code: order.currency_code,
+                      })} due on delivery (90% COD)`
                     : `${convertToLocale({
                         amount: payment.amount,
                         currency_code: order.currency_code,

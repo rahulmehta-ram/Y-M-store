@@ -13,8 +13,12 @@ export const metadata: Metadata = {
 
 export default async function Checkout(props: {
   params: Promise<{ countryCode: string }>
+  searchParams: Promise<{ step?: string }>
 }) {
-  const { countryCode } = await props.params
+  const [{ countryCode }, { step }] = await Promise.all([
+    props.params,
+    props.searchParams,
+  ])
   const cart = await syncCartRegion(countryCode)
 
   if (!cart) {
@@ -36,7 +40,7 @@ export default async function Checkout(props: {
 
       <div className="grid grid-cols-1 small:grid-cols-[1fr_400px] gap-10 small:gap-12 items-start">
         <PaymentWrapper cart={cart}>
-          <CheckoutForm cart={cart} customer={customer} />
+          <CheckoutForm cart={cart} customer={customer} initialStep={step} />
         </PaymentWrapper>
         <CheckoutSummary cart={cart} />
       </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { resolveCheckoutStep } from "@lib/util/checkout-step"
 import { ymStoreConfig } from "@lib/ym-config"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Heading, Text, clx } from "@modules/common/components/ui"
@@ -8,10 +9,18 @@ import PaymentButton from "../payment-button"
 import { useSearchParams } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 
-const Review = ({ cart }: { cart: HttpTypes.StoreCart }) => {
+const Review = ({
+  cart,
+  initialStep,
+}: {
+  cart: HttpTypes.StoreCart
+  initialStep?: string
+}) => {
   const searchParams = useSearchParams()
 
-  const isOpen = searchParams.get("step") === "review"
+  const isOpen =
+    resolveCheckoutStep(cart, searchParams.get("step") ?? initialStep) ===
+    "review"
 
   const paidByGiftcard = !!(
     (cart as unknown as Record<string, unknown>)?.gift_cards && ((cart as unknown as Record<string, unknown>)?.gift_cards as unknown[])?.length > 0 && cart?.total === 0

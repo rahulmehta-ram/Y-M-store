@@ -28,6 +28,38 @@ module.exports = defineConfig({
               autoCapture: true,
             },
           },
+          {
+            resolve: "./src/modules/razorpay",
+            id: "partial_cod",
+            options: {
+              keyId: process.env.RAZORPAY_KEY_ID,
+              keySecret: process.env.RAZORPAY_KEY_SECRET,
+              webhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
+              autoCapture: true,
+              partialCodPercentage: 10,
+            },
+          },
+        ],
+      },
+    },
+    {
+      resolve: "@medusajs/medusa/fulfillment",
+      options: {
+        providers: [
+          {
+            resolve: "@medusajs/medusa/fulfillment-manual",
+            id: "manual",
+          },
+          {
+            resolve: "./src/modules/shiprocket",
+            id: "shiprocket",
+            options: {
+              email: process.env.SHIPROCKET_EMAIL,
+              password: process.env.SHIPROCKET_PASSWORD,
+              pickupLocation:
+                process.env.SHIPROCKET_PICKUP_LOCATION || "Primary",
+            },
+          },
         ],
       },
     },

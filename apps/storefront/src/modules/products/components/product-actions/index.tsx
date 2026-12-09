@@ -45,7 +45,17 @@ export default function ProductActions({
   )
   const [isUrlVariantApplied, setIsUrlVariantApplied] = useState(false)
   const [isAdding, setIsAdding] = useState(false)
+  const [justAdded, setJustAdded] = useState(false)
+  const addedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const countryCode = useParams().countryCode as string
+
+  useEffect(() => {
+    return () => {
+      if (addedTimerRef.current) {
+        clearTimeout(addedTimerRef.current)
+      }
+    }
+  }, [])
 
   const selectedVariant = useMemo(() => {
     if (!product.variants || product.variants.length === 0) {
@@ -60,6 +70,7 @@ export default function ProductActions({
 
   // update the options when a variant is selected
   const setOptionValue = (optionId: string, value: string) => {
+    setJustAdded(false)
     setOptions((prev) => ({
       ...prev,
       [optionId]: value,
@@ -127,6 +138,13 @@ export default function ProductActions({
     notifyCartUpdated()
 
     setIsAdding(false)
+    setJustAdded(true)
+    if (addedTimerRef.current) {
+      clearTimeout(addedTimerRef.current)
+    }
+    addedTimerRef.current = setTimeout(() => {
+      setJustAdded(false)
+    }, 2200)
   }
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -210,23 +228,28 @@ export default function ProductActions({
             isLoading={isAdding}
             data-testid="add-product-button"
           >
-            {!selectedVariant
-              ? "Select variant"
-              : !inStock || !isValidVariant
-              ? "Out of stock"
-              : "Add to bag"}
+            {isAdding
+              ? "Adding..."
+              : !selectedVariant || !isValidVariant
+              ? "Select a Size"
+              : !inStock
+              ? "Out of Stock"
+              : justAdded
+              ? "Added to Bag ✓"
+              : "Add to Bag"}
           </Button>
+          <p className="text-[11px] text-ym-muted text-center tracking-wide pt-1">
+            Razorpay UPI / Cards &bull; 10% Partial COD Available at Checkout
+          </p>
         </form>
         <MobileActions
           product={product}
           variant={selectedVariant}
-          options={options}
-          updateOptions={setOptionValue}
           inStock={inStock}
           handleAddToCart={handleAddToCart}
           isAdding={isAdding}
+          justAdded={justAdded}
           show={!inView}
-          optionsDisabled={!!disabled || isAdding}
         />
       </div>
     </>

@@ -38,6 +38,7 @@ export type RazorpayOptions = {
   keySecret?: string
   webhookSecret?: string
   autoCapture?: boolean
+  partialCodPercentage?: number
 }
 
 type InjectedDependencies = {
@@ -198,6 +199,31 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     return this.client_
   }
 
+  protected computeChargeSplit(amount: BigNumberInput) {
+    const totalOrderAmount = new BigNumber(amount).numeric
+    const pct = this.options_.partialCodPercentage
+
+    if (typeof pct === "number" && pct > 0 && pct < 100) {
+      const depositAmount = Math.ceil((totalOrderAmount * pct) / 100)
+      const codBalanceDue = Math.max(0, totalOrderAmount - depositAmount)
+      return {
+        isPartialCod: true as const,
+        depositPercentage: pct,
+        totalOrderAmount,
+        depositAmount,
+        codBalanceDue,
+      }
+    }
+
+    return {
+      isPartialCod: false as const,
+      depositPercentage: 100,
+      totalOrderAmount,
+      depositAmount: totalOrderAmount,
+      codBalanceDue: 0,
+    }
+  }
+
   protected async callRazorpay<T>(
     action: string,
     fn: () => Promise<T>
@@ -218,7 +244,16 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
   }: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
     const client = this.getClient()
     const currency = currency_code.toUpperCase()
-    const amountSubunits = toSmallestUnit(amount, currency)
+    const split = this.computeChargeSplit(amount)
+
+    if (split.isPartialCod && currency !== "INR") {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Partial COD is currently available only for India (INR) orders."
+      )
+    }
+
+    const amountSubunits = toSmallestUnit(split.depositAmount, currency)
     const sessionId =
       typeof data?.session_id === "string" ? data.session_id : undefined
 
@@ -228,7 +263,10 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
         currency,
         receipt: (sessionId ?? `ym_${Date.now()}`).slice(0, 40),
         payment_capture: this.options_.autoCapture ?? true,
-        notes: sessionId ? { session_id: sessionId } : undefined,
+        notes: {
+          ...(sessionId ? { session_id: sessionId } : {}),
+          payment_mode: split.isPartialCod ? "partial_cod" : "prepaid",
+        },
       })
     )
 
@@ -242,6 +280,17 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
         status: order.status,
         session_id: sessionId,
         key_id: this.options_.keyId,
+        ...(split.isPartialCod
+          ? {
+              payment_mode: "partial_cod",
+              deposit_percentage: split.depositPercentage,
+              total_order_amount: split.totalOrderAmount,
+              deposit_amount: split.depositAmount,
+              cod_balance_due: split.codBalanceDue,
+            }
+          : {
+              payment_mode: "prepaid",
+            }),
       },
     }
   }
@@ -252,7 +301,16 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     amount,
   }: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
     const currency = currency_code.toUpperCase()
-    const amountSubunits = toSmallestUnit(amount, currency)
+    const split = this.computeChargeSplit(amount)
+
+    if (split.isPartialCod && currency !== "INR") {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Partial COD is currently available only for India (INR) orders."
+      )
+    }
+
+    const amountSubunits = toSmallestUnit(split.depositAmount, currency)
 
     if (
       data?.id &&
@@ -275,7 +333,10 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
         currency,
         receipt: (sessionId ?? `ym_${Date.now()}`).slice(0, 40),
         payment_capture: this.options_.autoCapture ?? true,
-        notes: sessionId ? { session_id: sessionId } : undefined,
+        notes: {
+          ...(sessionId ? { session_id: sessionId } : {}),
+          payment_mode: split.isPartialCod ? "partial_cod" : "prepaid",
+        },
       })
     )
 
@@ -289,6 +350,17 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
         status: order.status,
         session_id: sessionId,
         key_id: this.options_.keyId,
+        ...(split.isPartialCod
+          ? {
+              payment_mode: "partial_cod",
+              deposit_percentage: split.depositPercentage,
+              total_order_amount: split.totalOrderAmount,
+              deposit_amount: split.depositAmount,
+              cod_balance_due: split.codBalanceDue,
+            }
+          : {
+              payment_mode: "prepaid",
+            }),
       },
     }
   }
@@ -452,9 +524,15 @@ class RazorpayProviderService extends AbstractPaymentProvider<RazorpayOptions> {
     }
 
     const currency = String(data?.currency ?? "INR").toUpperCase()
+    const requestedSubunits = toSmallestUnit(amount, currency)
+    const maxRefundableSubunits =
+      data?.payment_mode === "partial_cod" && typeof data?.amount === "number"
+        ? Math.min(requestedSubunits, Number(data.amount))
+        : requestedSubunits
+
     const refund = await this.callRazorpay("payment refund", () =>
       client.payments.refund(paymentId, {
-        amount: toSmallestUnit(amount, currency),
+        amount: maxRefundableSubunits,
       })
     )
 

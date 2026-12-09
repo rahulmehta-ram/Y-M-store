@@ -85,6 +85,9 @@ Copy [apps/backend/.env.template](./apps/backend/.env.template) to `apps/backend
 | `RAZORPAY_KEY_ID` | Razorpay Test/Live Key ID | For Razorpay |
 | `RAZORPAY_KEY_SECRET` | Razorpay Test/Live Key Secret | For Razorpay |
 | `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook HMAC secret | For Webhooks |
+| `SHIPROCKET_EMAIL` | Shiprocket API account email | For Shiprocket |
+| `SHIPROCKET_PASSWORD` | Shiprocket API account password | For Shiprocket |
+| `SHIPROCKET_PICKUP_LOCATION` | Shiprocket pickup warehouse name (default `Primary`) | Optional |
 | `REDIS_URL` | Optional Redis URL (omit in local dev to use Medusa in-memory fallback) | Optional |
 
 ### 3. Configure Storefront (`apps/storefront/.env.local`)

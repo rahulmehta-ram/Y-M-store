@@ -2,6 +2,7 @@ import { Metadata } from "next"
 
 import { getStorePolicies } from "@lib/data/store-policies"
 import { STORE_NAME } from "@lib/util/site"
+import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import {
   PolicyPage,
   PolicySection,
@@ -78,6 +79,22 @@ export default async function ShippingPage(props: {
           appropriate for destination clearance. Any local import duties, GST, or
           customs assessments applied by the destination country remain the
           recipient&apos;s responsibility unless stated otherwise at checkout.
+        </p>
+      </PolicySection>
+
+      <PolicySection
+        eyebrow="04 • Tracking"
+        title="Track an Existing Order"
+      >
+        <p>
+          You can check fulfillment and dispatch progress anytime on our{" "}
+          <LocalizedClientLink
+            href="/track-order"
+            className="text-ym-navy font-medium underline underline-offset-4 hover:text-ym-slate"
+          >
+            Track Order page
+          </LocalizedClientLink>{" "}
+          using your order reference and order email address.
         </p>
       </PolicySection>
     </PolicyPage>

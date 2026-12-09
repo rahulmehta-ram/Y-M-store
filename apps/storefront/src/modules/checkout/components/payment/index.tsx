@@ -1,6 +1,14 @@
 "use client"
 import { RadioGroup } from "@headlessui/react"
-import { getPaymentInfo, isRazorpay, isStripeLike } from "@lib/constants"
+import {
+  computePartialCodBreakdown,
+  getPaymentInfo,
+  isPartialCod,
+  isRazorpay,
+  isStripeLike,
+} from "@lib/constants"
+import { convertToLocale } from "@lib/util/money"
+import { resolveCheckoutStep } from "@lib/util/checkout-step"
 import { initiatePaymentSession } from "@lib/data/cart"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -22,26 +30,54 @@ import { useCallback, useEffect, useState } from "react"
 const Payment = ({
   cart,
   availablePaymentMethods,
+  initialStep,
 }: {
   cart: HttpTypes.StoreCart
   availablePaymentMethods: { id: string }[]
+  initialStep?: string
 }) => {
   const activeSession = cart.payment_collection?.payment_sessions?.find(
     (paymentSession) => paymentSession.status === "pending"
   )
 
+  const currencyCode = cart.currency_code || "inr"
+  const isIndiaInr = currencyCode.toLowerCase() === "inr"
+  const eligiblePaymentMethods = (availablePaymentMethods ?? []).filter(
+    (method) => !isPartialCod(method.id) || isIndiaInr
+  )
+  const partialCodBreakdown = computePartialCodBreakdown(cart.total ?? 0)
+
+  const initialSelectedMethod =
+    activeSession?.provider_id &&
+    eligiblePaymentMethods.some((m) => m.id === activeSession.provider_id)
+      ? activeSession.provider_id
+      : ""
+
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [paymentComplete, setPaymentComplete] = useState(false)
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
-    activeSession?.provider_id ?? ""
+  const [selectedPaymentMethodRaw, setSelectedPaymentMethod] = useState(
+    initialSelectedMethod
   )
+
+  const selectedPaymentMethod = eligiblePaymentMethods.some(
+    (method) => method.id === selectedPaymentMethodRaw
+  )
+    ? selectedPaymentMethodRaw
+    : activeSession?.provider_id &&
+        eligiblePaymentMethods.some(
+          (method) => method.id === activeSession.provider_id
+        )
+      ? activeSession.provider_id
+      : ""
 
   const searchParams = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
 
-  const isOpen = searchParams.get("step") === "payment"
+  const isOpen =
+    resolveCheckoutStep(cart, searchParams.get("step") ?? initialStep) ===
+    "payment"
 
   const setPaymentMethod = async (method: string) => {
     setError(null)
@@ -145,34 +181,69 @@ const Payment = ({
           </Text>
         )}
       </div>
-      <div>
-        <div className={isOpen ? "block" : "hidden"}>
-          {!paidByGiftcard && availablePaymentMethods?.length && (
-            <>
-              <RadioGroup
-                value={selectedPaymentMethod}
-                onChange={(value: string) => setPaymentMethod(value)}
-              >
-                {availablePaymentMethods.map((paymentMethod) => (
-                  <div key={paymentMethod.id}>
-                    {isStripeLike(paymentMethod.id) ? (
-                      <StripePaymentContainer
-                        paymentProviderId={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                        setError={setError}
-                        setPaymentComplete={setPaymentComplete}
-                      />
-                    ) : (
-                      <PaymentContainer
-                        paymentProviderId={paymentMethod.id}
-                        selectedPaymentOptionId={selectedPaymentMethod}
-                      />
-                    )}
-                  </div>
-                ))}
-              </RadioGroup>
-            </>
-          )}
+      {isOpen ? (
+        <div>
+          {!paidByGiftcard && eligiblePaymentMethods.length > 0 ? (
+            <RadioGroup
+              value={selectedPaymentMethod}
+              onChange={(value: string) => setPaymentMethod(value)}
+            >
+              {eligiblePaymentMethods.map((paymentMethod) => (
+                <div key={paymentMethod.id}>
+                  {isStripeLike(paymentMethod.id) ? (
+                    <StripePaymentContainer
+                      paymentProviderId={paymentMethod.id}
+                      selectedPaymentOptionId={selectedPaymentMethod}
+                      setError={setError}
+                      setPaymentComplete={setPaymentComplete}
+                    />
+                  ) : (
+                    <PaymentContainer
+                      paymentProviderId={paymentMethod.id}
+                      selectedPaymentOptionId={selectedPaymentMethod}
+                    >
+                      {isPartialCod(paymentMethod.id) && (
+                        <div className="mt-2 border-t border-ym-border pt-2.5 text-xs text-ym-muted space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span>Pay Now Today (10% Razorpay Advance)</span>
+                            <span className="font-semibold text-ym-navy">
+                              {convertToLocale({
+                                amount: partialCodBreakdown.depositAmount,
+                                currency_code: currencyCode,
+                              })}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span>Pay on Delivery (90% COD Balance)</span>
+                            <span className="font-semibold text-ym-fg">
+                              {convertToLocale({
+                                amount: partialCodBreakdown.codBalanceDue,
+                                currency_code: currencyCode,
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </PaymentContainer>
+                  )}
+                </div>
+              ))}
+            </RadioGroup>
+          ) : !paidByGiftcard ? (
+            <div
+              className="border border-ym-border bg-ym-surface/30 p-4 text-xs leading-relaxed text-ym-fg space-y-2"
+              data-testid="no-payment-methods-fallback"
+            >
+              <p className="font-semibold uppercase tracking-[0.14em] text-ym-navy">
+                Payment options unavailable
+              </p>
+              <p className="text-ym-muted">
+                No payment providers are currently enabled for this region (
+                {currencyCode.toUpperCase()}). Refresh the page or reach out to
+                Client Concierge to complete your order.
+              </p>
+            </div>
+          ) : null}
 
           {paidByGiftcard && (
             <div className="flex flex-col">
@@ -200,6 +271,7 @@ const Payment = ({
               onClick={handleSubmit}
               isLoading={isLoading}
               disabled={
+                (!paidByGiftcard && eligiblePaymentMethods.length === 0) ||
                 (isStripeLike(selectedPaymentMethod) && !paymentComplete) ||
                 (!selectedPaymentMethod && !paidByGiftcard)
               }
@@ -220,8 +292,8 @@ const Payment = ({
             </LocalizedClientLink>
           </div>
         </div>
-
-        <div className={isOpen ? "hidden" : "block"}>
+      ) : (
+        <div>
           {cart && paymentReady && activeSession ? (
             <div className="grid grid-cols-1 xsmall:grid-cols-2 gap-6 text-xs leading-relaxed">
               <div className="flex flex-col">
@@ -250,7 +322,15 @@ const Payment = ({
                     )}
                   </Container>
                   <Text>
-                    {isRazorpay(activeSession.provider_id)
+                    {isPartialCod(activeSession.provider_id)
+                      ? `Pay ${convertToLocale({
+                          amount: partialCodBreakdown.depositAmount,
+                          currency_code: currencyCode,
+                        })} (10% advance) now; ${convertToLocale({
+                          amount: partialCodBreakdown.codBalanceDue,
+                          currency_code: currencyCode,
+                        })} on delivery`
+                      : isRazorpay(activeSession.provider_id)
                       ? "Razorpay checkout opens on Place order"
                       : "Another step will appear"}
                   </Text>
@@ -271,7 +351,7 @@ const Payment = ({
             </div>
           ) : null}
         </div>
-      </div>
+      )}
     </div>
   )
 }
